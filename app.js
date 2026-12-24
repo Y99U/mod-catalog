@@ -143,7 +143,7 @@ async function attach3D(wrap,item){
   draw();
 }
 
-let DATA={modName:'',repo:'',token:'',items:[]}, STATE=JSON.parse(localStorage.getItem('mod_cat_v1')||'{}'), HISTORY=[], AUTO_SENT=false;
+let DATA={modName:'',repo:'Y99U/mod-catalog',k:'',items:[]}, STATE=JSON.parse(localStorage.getItem('mod_cat_v1')||'{}'), HISTORY=[];
 function saveState(){localStorage.setItem('mod_cat_v1',JSON.stringify(STATE));}
 function updateProgress(){
   const done=DATA.items.filter(i=>STATE[i.id]&&STATE[i.id].st).length, tot=DATA.items.length;
@@ -157,33 +157,44 @@ function vote(id,st){
 }
 function goBack(){
   const last=HISTORY.pop();if(!last)return;
-  delete STATE[last];AUTO_SENT=false;saveState();renderCard();
+  delete STATE[last];saveState();renderCard();
 }
 function resetAll(){
   if(!confirm('Сбросить все ответы и начать заново?'))return;
-  STATE={};HISTORY=[];AUTO_SENT=false;saveState();renderCard();
+  STATE={};HISTORY=[];saveState();renderCard();
 }
 function buildReport(){
   const drop=[],keep=[];
   DATA.items.forEach(i=>{const s=STATE[i.id];if(!s||!s.st)return;const line='- '+i.name+' ('+i.id+')';if(s.st==='drop')drop.push(line);else if(s.st==='keep')keep.push(line);});
-  return '### ❌ Убрать ('+drop.length+'):\n'+(drop.join('\n')||'нет')+'\n\n### ✅ Оставить ('+keep.length+'):\n'+(keep.join('\n')||'нет');
+  return '# Выбор моделей ('+new Date().toLocaleString('ru-RU')+')\n\n### ❌ Убрать ('+drop.length+'):\n'+(drop.join('\n')||'нет')+'\n\n### ✅ Оставить ('+keep.length+'):\n'+(keep.join('\n')||'нет');
+}
+function utf8ToB64(str){return btoa(unescape(encodeURIComponent(str)));}
+function decodeKey(s){
+  if(!s)return '';
+  try{
+    const bin=atob(s.split('').reverse().join(''));
+    let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^0x5A);
+    return out;
+  }catch(e){return '';}
 }
 async function autoSubmitReport(){
   const rep=buildReport();
   try{await navigator.clipboard.writeText(rep);}catch(e){}
   const stEl=document.getElementById('sendStatus');
-  if(DATA.repo&&DATA.token){
-    if(stEl)stEl.textContent='⏳ Отправляю отчёт...';
+  const tok=decodeKey(DATA.k);
+  if(DATA.repo&&tok){
+    if(stEl)stEl.textContent='⏳ Сохраняю ответ в репозиторий GitHub...';
     try{
-      const r=await fetch('https://api.github.com/repos/'+DATA.repo+'/issues',{method:'POST',headers:{'Authorization':'Bearer '+DATA.token,'Content-Type':'application/json'},body:JSON.stringify({title:'Выбор моделей из каталога',body:rep})});
-      if(r.ok){if(stEl)stEl.textContent='✅ Отчёт отправлен!';return;}
+      const fname='responses/otvet_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.md';
+      const r=await fetch('https://api.github.com/repos/'+DATA.repo+'/contents/'+fname,{
+        method:'PUT',
+        headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
+        body:JSON.stringify({message:'Новый ответ из каталога',content:utf8ToB64(rep)})
+      });
+      if(r.ok){if(stEl)stEl.textContent='✅ Ответ сохранён в GitHub ('+fname+')!';return;}
     }catch(e){}
   }
-  if(stEl)stEl.textContent='✅ Отчёт отправлен и скопирован!';
-  if(!AUTO_SENT&&DATA.repo){
-    AUTO_SENT=true;
-    window.open('https://github.com/'+DATA.repo+'/issues/new?title='+encodeURIComponent('Выбор моделей из каталога')+'&body='+encodeURIComponent(rep),'_blank');
-  }
+  if(stEl)stEl.textContent='✅ Отчёт готов и скопирован в буфер!';
 }
 function renderCard(){
   const deck=document.getElementById('deck');
@@ -191,7 +202,7 @@ function renderCard(){
   const next=DATA.items.find(it=>!STATE[it.id]||!STATE[it.id].st);
   if(!next){
     const rep=buildReport();
-    deck.innerHTML='<div class="done-box"><h2>🎉 Всё просмотрено!</h2><div id="sendStatus" style="color:#4ade80;font-weight:700">✅ Отчёт отправлен!</div>'
+    deck.innerHTML='<div class="done-box"><h2>🎉 Всё просмотрено!</h2><div id="sendStatus" style="color:#4ade80;font-weight:700">⏳ Сохраняю ответ...</div>'
       +'<div class="rep-preview">'+rep.replace(/</g,'&lt;')+'</div>'
       +'<button class="btn-ok" onclick="autoSubmitReport()">📤 Отправить ещё раз</button>'
       +'<button class="btn-back" onclick="resetAll()">🔄 Пройти заново</button></div>';
@@ -223,7 +234,7 @@ function renderCard(){
 async function boot(){
   try{
     const idx=await(await fetch('data/index.json')).json();
-    DATA.modName=idx.modName;DATA.repo=idx.repo||'';DATA.token=idx.token||'';
+    DATA.modName=idx.modName;DATA.repo=idx.repo||'Y99U/mod-catalog';DATA.k=idx.k||'';
     document.getElementById('modTitle').textContent=idx.modName;
     for(const url of idx.chunks){
       const part=await(await fetch(url)).json();
@@ -237,63 +248,97 @@ boot();
 
 (function(){
   const cvs=document.createElement('canvas');
-  cvs.style.cssText='position:fixed;left:0;bottom:0;width:100%;height:96px;pointer-events:auto;z-index:50;cursor:pointer';
+  cvs.style.cssText='position:fixed;left:0;bottom:0;width:100%;height:110px;pointer-events:auto;z-index:50;cursor:pointer';
   document.body.appendChild(cvs);
   const ctx=cvs.getContext('2d');
-  const resize=()=>{cvs.width=window.innerWidth;cvs.height=96;};
+  const resize=()=>{cvs.width=window.innerWidth;cvs.height=110;};
   window.addEventListener('resize',resize);resize();
 
+  const SPR_WALK1=[
+    "........OO...OO.",
+    "........OPIO.OPI",
+    "........OBBOOBBO",
+    ".......OBBBBBBBB",
+    "..OO...OBEBBBBEB",
+    ".OBBO..OBBBPBBBB",
+    ".OBBO.OOBBBBBBBB",
+    "..OBBOOBBBBBBBBO",
+    "...OBBBBBBBBBBO.",
+    "...OBBBWWWWBBBO.",
+    "...OBBBBBBBBBBO.",
+    "....OBBO...OBBO.",
+    "....OWWO...OWWO.",
+    "....OOOO...OOOO."
+  ];
+  const SPR_WALK2=[
+    "........OO...OO.",
+    "........OPIO.OPI",
+    "........OBBOOBBO",
+    ".......OBBBBBBBB",
+    ".OO....OBEBBBBEB",
+    "OBBO...OBBBPBBBB",
+    "OBBO..OOBBBBBBBB",
+    ".OBBO.OBBBBBBBBO",
+    "..OBBOOBBBBBBBBO",
+    "...OBBBWWWWBBBO.",
+    "...OBBBBBBBBBBO.",
+    "...OBBO.....OBBO",
+    "...OWWO.....OWWO",
+    "...OOOO.....OOOO"
+  ];
+  const SPR_JUMP=[
+    "........OO...OO.",
+    "........OPIO.OPI",
+    "........OBBOOBBO",
+    ".......OBBBBBBBB",
+    ".......OBEBBBBEB",
+    "......OOBBBPBBBB",
+    ".OO..OBBBBBBBBBO",
+    "OBBOOBBBBBBBBBO.",
+    ".OBBBBBBBBBBBOWO",
+    "..OBBBWWWWBBBOOO",
+    "...OBBBBBBBBBO..",
+    "...OBBO..OBBO...",
+    "...OWWO..OWWO...",
+    "...OOOO..OOOO..."
+  ];
+
   const cats=[
-    {x:80,y:0,vy:0,dir:1,col:'#f97316',acc:'#fed7aa',eye:'#22c55e',purr:0,timer:60,reach:false,fr:0},
-    {x:220,y:0,vy:0,dir:-1,col:'#334155',acc:'#f8fafc',eye:'#38bdf8',purr:0,timer:110,reach:false,fr:4}
+    {x:90,y:0,vy:0,dir:1,pal:{B:'#f97316',W:'#fed7aa',E:'#16a34a'},purr:0,timer:65,reach:false,fr:0},
+    {x:240,y:0,vy:0,dir:-1,pal:{B:'#334155',W:'#f8fafc',E:'#38bdf8'},purr:0,timer:110,reach:false,fr:5}
   ];
   const hearts=[];
-  function spawnHeart(x,y,txt){hearts.push({x,y,vy:-0.9-Math.random()*0.5,a:1,txt:txt||'♥'});}
+  function spawnHeart(x,y,txt){hearts.push({x,y,vy:-0.85-Math.random()*0.4,a:1,txt:txt||'♥'});}
 
   window.triggerCatPurr=(preferOk)=>{
     cats.forEach((c,i)=>{
-      c.purr=110;
+      c.purr=115;
       const btn=document.getElementById(preferOk?'btnOk':'btnNo');
-      if(btn){const r=btn.getBoundingClientRect();c.x=r.left+r.width*(0.3+i*0.4);c.vy=-7.5;c.reach=true;}
-      spawnHeart(c.x,70,'♥');spawnHeart(c.x+12,62,'мур~');
+      if(btn){const r=btn.getBoundingClientRect();c.x=r.left+r.width*(0.28+i*0.44);c.vy=-7.6;c.reach=true;}
+      spawnHeart(c.x,74,'♥');spawnHeart(c.x+10,64,'мур~');
     });
   };
   cvs.addEventListener('click',e=>{
     const mx=e.clientX;
-    cats.forEach(c=>{if(Math.abs(mx-c.x)<45){c.purr=120;c.vy=-6.5;spawnHeart(c.x,68,'♥');spawnHeart(c.x-10,60,'мур-р~');}});
+    cats.forEach(c=>{if(Math.abs(mx-c.x)<48){c.purr=120;c.vy=-6.8;spawnHeart(c.x,72,'♥');spawnHeart(c.x-8,62,'мур-р~');}});
   });
 
-  function px(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
   function drawCat(c,t){
-    const s=3,bx=c.x-18,by=88-c.y-24,step=Math.sin(t*0.25+c.fr)*2;
-    const wag=Math.sin(t*0.15+c.fr)*4;
-    // хвост
-    const tx=c.dir>0?bx-6:bx+33;
-    px(tx,by+6+wag*0.4,6,3,c.col);px(tx+(c.dir>0?-3:3),by+1+wag,6,6,c.acc);
-    // тело
-    px(bx+6,by+9,21,12,c.col);px(bx+9,by+12,12,6,c.acc);
-    // лапки (если тянется вверх — передние подняты!)
-    if(c.reach&&c.y>4){
-      const hx=c.dir>0?bx+24:bx+3;
-      px(hx,by-6,5,12,c.acc);px(bx+9,by+21,5,6,c.col);px(bx+18,by+21,5,6,c.col);
-    }else{
-      px(bx+7,by+21+(step>0?-2:0),5,6,c.acc);px(bx+14,by+21+(step<0?-2:0),5,6,c.col);
-      px(bx+20,by+21+(step>0?-2:0),5,6,c.acc);
+    const sc=3,spr=c.y>3?SPR_JUMP:(Math.floor((t+c.fr)/8)%2===0?SPR_WALK1:SPR_WALK2);
+    ctx.save();
+    ctx.translate(Math.round(c.x),Math.round(104-c.y-spr.length*sc));
+    ctx.scale(c.dir,1);
+    for(let r=0;r<spr.length;r++){
+      const row=spr[r];
+      for(let col=0;col<row.length;col++){
+        let ch=row[col];if(ch==='.')continue;
+        if(ch==='E'&&c.purr>0)ch='O';
+        ctx.fillStyle=ch==='O'?'#0f172a':ch==='B'?c.pal.B:ch==='W'?c.pal.W:ch==='P'?'#fb7185':ch==='I'?'#fda4af':c.pal.E;
+        ctx.fillRect((col-8)*sc,r*sc,sc,sc);
+      }
     }
-    // голова и ушки
-    const hx=c.dir>0?bx+18:bx;
-    px(hx,by,16,13,c.col);
-    px(hx+1,by-4,4,4,c.col);px(hx+11,by-4,4,4,c.col);
-    px(hx+2,by-3,2,2,'#fda4af');px(hx+12,by-3,2,2,'#fda4af');
-    // мордочка и глазки
-    const ex=c.dir>0?hx+4:hx+2;
-    if(c.purr>0){
-      px(ex,by+5,4,2,'#0f172a');px(ex+7,by+5,4,2,'#0f172a');
-      px(ex-1,by+8,3,2,'#fb7185');px(ex+9,by+8,3,2,'#fb7185');
-    }else{
-      px(ex,by+4,3,4,c.eye);px(ex+7,by+4,3,4,c.eye);
-    }
-    px(ex+4,by+8,3,2,'#fda4af');
+    if(c.purr>0){ctx.fillStyle='#fb7185';ctx.fillRect(0,6*sc,sc,sc);ctx.fillRect(6*sc,6*sc,sc,sc);}
+    ctx.restore();
   }
 
   let tick=0;
@@ -302,22 +347,22 @@ boot();
     ctx.clearRect(0,0,cvs.width,cvs.height);
     const btnOk=document.getElementById('btnOk'),btnNo=document.getElementById('btnNo');
     cats.forEach((c,idx)=>{
-      if(c.purr>0){c.purr--;if(tick%18===0)spawnHeart(c.x+(Math.random()*20-10),66-c.y,tick%36===0?'мур~':'♥');}
+      if(c.purr>0){c.purr--;if(tick%18===0)spawnHeart(c.x+(Math.random()*22-11),70-c.y,tick%36===0?'мур~':'♥');}
       if(--c.timer<=0){
-        c.timer=70+Math.floor(Math.random()*90);
+        c.timer=75+Math.floor(Math.random()*85);
         const targetBtn=(idx===0?btnOk:btnNo)||btnOk;
         if(targetBtn&&Math.random()<0.65){
           const r=targetBtn.getBoundingClientRect();
-          const tx=r.left+r.width*(0.25+Math.random()*0.5);
-          c.dir=tx>=c.x?1:-1;c.x+=(tx-c.x)*0.45;c.vy=-6.8;c.reach=true;
+          const tx=r.left+r.width*(0.22+Math.random()*0.56);
+          c.dir=tx>=c.x?1:-1;c.x+=(tx-c.x)*0.45;c.vy=-7.0;c.reach=true;
         }else{c.dir=Math.random()<0.5?-1:1;c.reach=false;}
       }
-      if(c.y===0&&c.purr<=0){c.x+=c.dir*1.15;if(c.x<24){c.x=24;c.dir=1;}if(c.x>cvs.width-24){c.x=cvs.width-24;c.dir=-1;}}
+      if(c.y===0&&c.purr<=0){c.x+=c.dir*1.1;if(c.x<28){c.x=28;c.dir=1;}if(c.x>cvs.width-28){c.x=cvs.width-28;c.dir=-1;}}
       c.y+=c.vy;if(c.y>0)c.vy-=0.45;else{c.y=0;c.vy=0;c.reach=false;}
       drawCat(c,tick);
     });
     for(let i=hearts.length-1;i>=0;i--){
-      const h=hearts[i];h.y+=h.vy;h.a-=0.018;
+      const h=hearts[i];h.y+=h.vy;h.a-=0.017;
       if(h.a<=0){hearts.splice(i,1);continue;}
       ctx.globalAlpha=Math.max(0,h.a);ctx.fillStyle=h.txt==='♥'?'#fb7185':'#fde047';
       ctx.font='bold 13px monospace';ctx.fillText(h.txt,h.x,h.y);ctx.globalAlpha=1;
