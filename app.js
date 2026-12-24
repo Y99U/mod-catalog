@@ -167,8 +167,13 @@ async function attach3D(wrap,item){
   draw();
 }
 
-let DATA={modName:'',repo:'Y99U/mod-catalog',k:'',items:[]}, STATE=JSON.parse(localStorage.getItem('mod_cat_v1')||'{}'), HISTORY=[];
-function saveState(){localStorage.setItem('mod_cat_v1',JSON.stringify(STATE));}
+let DATA={modName:'',repo:'Y99U/mod-catalog',k:'',items:[]};
+let STATE=JSON.parse(localStorage.getItem('mod_cat_v1')||'{}');
+let HISTORY=JSON.parse(localStorage.getItem('mod_cat_hist')||'[]');
+function saveState(){
+  localStorage.setItem('mod_cat_v1',JSON.stringify(STATE));
+  localStorage.setItem('mod_cat_hist',JSON.stringify(HISTORY));
+}
 function updateProgress(){
   const done=DATA.items.filter(i=>STATE[i.id]&&STATE[i.id].st).length, tot=DATA.items.length;
   const pct=tot?Math.round(done*100/tot):0;
@@ -177,10 +182,15 @@ function updateProgress(){
 }
 function vote(id,st){
   if(window.triggerCatPurr)window.triggerCatPurr(st==='keep');
-  STATE[id]={st};HISTORY.push(id);saveState();renderCard();
+  STATE[id]={st};HISTORY=HISTORY.filter(x=>x!==id);HISTORY.push(id);saveState();renderCard();
 }
 function goBack(){
-  const last=HISTORY.pop();if(!last)return;
+  let last=HISTORY.pop();
+  if(!last){
+    const voted=DATA.items.filter(i=>STATE[i.id]&&STATE[i.id].st);
+    if(voted.length)last=voted[voted.length-1].id;
+  }
+  if(!last)return;
   delete STATE[last];saveState();renderCard();
 }
 function resetAll(){
@@ -266,11 +276,11 @@ function renderCard(){
 }
 async function boot(){
   try{
-    const idx=await(await fetch('data/index.json')).json();
+    const idx=await(await fetch('data/index.json?v='+Date.now())).json();
     DATA.modName=idx.modName;DATA.repo=idx.repo||'Y99U/mod-catalog';DATA.k=idx.k||'';
     document.getElementById('modTitle').textContent=idx.modName;
     for(const url of idx.chunks){
-      const part=await(await fetch(url)).json();
+      const part=await(await fetch(url+'?v='+Date.now())).json();
       DATA.items.push(...part);
       if(DATA.items.length===part.length)renderCard();
     }
