@@ -26,3 +26,5 @@ button{cursor:pointer;font-weight:700;touch-action:manipulation;transition:.15s}
 .done-box{background:var(--card);border:2px solid var(--ok);border-radius:18px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:12px}
 .rep-preview{background:#0f121a;border:1px solid var(--brd);border-radius:10px;padding:10px;text-align:left;font-size:12px;max-height:220px;overflow:auto;white-space:pre-wrap;color:#cbd5e1}
 @media(max-width:480px){.canvas-wrap{height:300px}.title{font-size:18px}}
+
+body{padding-bottom:92px}
