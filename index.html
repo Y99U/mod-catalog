@@ -1,22 +1,20 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Каталог 3D-моделей мода</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Оценка 3D-моделей</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body style="background:#12151e;color:#e2e8f0">
-<header>
-  <div><h2 id="modTitle">Загрузка каталога...</h2><div class="sub" id="stats">Крутите пальцем или мышкой</div></div>
-  <div class="filters">
+<div class="topbar">
+  <div><b id="modTitle">Загрузка...</b><div class="sub" id="stats">Подготовка карточек...</div></div>
+  <div style="display:flex;gap:6px">
     <select id="folderFilter"><option value="">Все папки</option></select>
-    <select id="statusFilter"><option value="all">Все модели</option><option value="todo">Не оценено</option><option value="keep">✅ Оставить</option><option value="drop">❌ Убрать</option></select>
-    <input id="searchBox" placeholder="Поиск по названию...">
-    <button class="btn-copy" onclick="copyReport()">📋 Скопировать</button>
-    <button class="btn-send" id="sendBtn" onclick="sendChoice()">📤 Отправить</button>
+    <button class="btn-back" onclick="goBack()" title="Вернуть предыдущую карточку">↩</button>
   </div>
-</header>
-<div class="grid" id="grid"></div>
+  <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+</div>
+<div class="deck" id="deck"></div>
 <script src="app.js"></script>
 </body>
 </html>

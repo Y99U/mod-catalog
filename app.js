@@ -23,12 +23,12 @@ function recolorDataUrl(src,hex,mode){
 
 const imgCache={}, activeViewers=new Map();
 const FACES=[
-  {idx:0,n:[0,1,0],v:[[0,1,0],[1,1,0],[1,1,1],[0,1,1]]},
-  {idx:1,n:[0,-1,0],v:[[0,0,1],[1,0,1],[1,0,0],[0,0,0]]},
-  {idx:2,n:[0,0,-1],v:[[1,1,0],[0,1,0],[0,0,0],[1,0,0]]},
-  {idx:3,n:[0,0,1],v:[[0,1,1],[1,1,1],[1,0,1],[0,0,1]]},
-  {idx:4,n:[-1,0,0],v:[[0,1,0],[0,1,1],[0,0,1],[0,0,0]]},
-  {idx:5,n:[1,0,0],v:[[1,1,1],[1,1,0],[1,0,0],[1,0,1]]}
+  {idx:0,v:[[0,1,0],[1,1,0],[1,1,1],[0,1,1]]},
+  {idx:1,v:[[0,0,1],[1,0,1],[1,0,0],[0,0,0]]},
+  {idx:2,v:[[1,1,0],[0,1,0],[0,0,0],[1,0,0]]},
+  {idx:3,v:[[0,1,1],[1,1,1],[1,0,1],[0,0,1]]},
+  {idx:4,v:[[0,1,0],[0,1,1],[0,0,1],[0,0,0]]},
+  {idx:5,v:[[1,1,1],[1,1,0],[1,0,0],[1,0,1]]}
 ];
 async function getImg(item,dyeKey){
   if(!item.tex)return null;
@@ -45,12 +45,27 @@ function rotPt(p,piv,rx,ry,rz){
   if(az){const c=Math.cos(az),s=Math.sin(az),nx=x*c-y*s;y=x*s+y*c;x=nx;}
   return[x+piv[0],y+piv[1],z+piv[2]];
 }
-function camProj(p,yaw,pitch,zoom,w,h){
-  let x=p[0]-8,y=p[1]-8,z=p[2]-8;
+function calcBounds(cubes){
+  let minX=99,minY=99,minZ=99,maxX=-99,maxY=-99,maxZ=-99;
+  (cubes||[]).forEach(c=>{
+    const f=c.from,t=c.to,piv=c.piv||[8,8,8],rot=c.rot||[0,0,0];
+    for(let i=0;i<8;i++){
+      const p=rotPt([i&1?t[0]:f[0],i&2?t[1]:f[1],i&4?t[2]:f[2]],piv,rot[0],rot[1],rot[2]);
+      minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);
+      minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);
+      minZ=Math.min(minZ,p[2]);maxZ=Math.max(maxZ,p[2]);
+    }
+  });
+  if(minX>maxX)return{cx:8,cy:8,cz:8,span:16};
+  return{cx:(minX+maxX)/2,cy:(minY+maxY)/2,cz:(minZ+maxZ)/2,span:Math.max(3,maxX-minX,maxY-minY,maxZ-minZ)};
+}
+function camProj(p,b,yaw,pitch,zoom,w,h){
+  let x=p[0]-b.cx,y=p[1]-b.cy,z=p[2]-b.cz;
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const rx=x*cy-z*sy,rz=x*sy+z*cy;
-  const ry=y*cp-rz*sp,zz=y*sp+rz*cp+38;
-  const f=zoom*18/Math.max(4,zz);
+  const ry=y*cp-rz*sp,zz=y*sp+rz*cp+b.span*2.1;
+  const scale=Math.min(w,h)*0.72*zoom;
+  const f=scale/Math.max(2,zz);
   return[w/2+rx*f,h/2-ry*f,zz];
 }
 function drawTexQuad(ctx,im,pts,uv,shade){
@@ -71,18 +86,17 @@ function drawTexQuad(ctx,im,pts,uv,shade){
   });
 }
 async function attach3D(wrap,item){
-  if(activeViewers.has(wrap))return;
-  const cvs=document.createElement('canvas');cvs.width=wrap.clientWidth||300;cvs.height=wrap.clientHeight||240;wrap.appendChild(cvs);
-  const ctx=cvs.getContext('2d');let yaw=-0.65,pitch=0.45,zoom=1.0,drag=false,lx=0,ly=0,im=await getImg(item,wrap.dataset.dye||null);
+  wrap.querySelectorAll('canvas').forEach(c=>c.remove());
+  const cvs=document.createElement('canvas');cvs.width=wrap.clientWidth||340;cvs.height=wrap.clientHeight||320;wrap.appendChild(cvs);
+  const ctx=cvs.getContext('2d'),b=calcBounds(item.cubes);
+  let yaw=-0.65,pitch=0.42,zoom=1.35,drag=false,lx=0,ly=0,im=await getImg(item,wrap.dataset.dye||null);
   const draw=()=>{
     const w=cvs.width,h=cvs.height;ctx.clearRect(0,0,w,h);
-    ctx.strokeStyle='#242b3d';ctx.lineWidth=1;
-    for(let i=-8;i<=24;i+=4){const a=camProj([i,0,-8],yaw,pitch,zoom,w,h),b=camProj([i,0,24],yaw,pitch,zoom,w,h),c=camProj([-8,0,i],yaw,pitch,zoom,w,h),d=camProj([24,0,i],yaw,pitch,zoom,w,h);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke();}
     const quads=[];
     (item.cubes||[]).forEach(c=>{
       const f=c.from,t=c.to,piv=c.piv||[8,8,8],rot=c.rot||[0,0,0];
       FACES.forEach(fc=>{
-        const pts=fc.v.map(k=>camProj(rotPt([k[0]?t[0]:f[0],k[1]?t[1]:f[1],k[2]?t[2]:f[2]],piv,rot[0],rot[1],rot[2]),yaw,pitch,zoom,w,h));
+        const pts=fc.v.map(k=>camProj(rotPt([k[0]?t[0]:f[0],k[1]?t[1]:f[1],k[2]?t[2]:f[2]],piv,rot[0],rot[1],rot[2]),b,yaw,pitch,zoom,w,h));
         const cross=(pts[1][0]-pts[0][0])*(pts[2][1]-pts[0][1])-(pts[1][1]-pts[0][1])*(pts[2][0]-pts[0][0]);
         if(cross<0)return;
         const zAvg=(pts[0][2]+pts[1][2]+pts[2][2]+pts[3][2])/4;
@@ -93,90 +107,113 @@ async function attach3D(wrap,item){
     quads.sort((a,b)=>b.z-a.z);quads.forEach(q=>drawTexQuad(ctx,im,q.pts,q.uv,q.sh));
   };
   const down=(x,y)=>{drag=true;lx=x;ly=y;},move=(x,y)=>{if(!drag)return;yaw-=(x-lx)*0.015;pitch=Math.max(-1.4,Math.min(1.4,pitch+(y-ly)*0.015));lx=x;ly=y;draw();};
-  cvs.onmousedown=e=>down(e.clientX,e.clientY);window.addEventListener('mouseup',()=>drag=false);window.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
+  cvs.onmousedown=e=>down(e.clientX,e.clientY);window.onmouseup=()=>drag=false;window.onmousemove=e=>move(e.clientX,e.clientY);
   cvs.ontouchstart=e=>{if(e.touches[0])down(e.touches[0].clientX,e.touches[0].clientY);};
   cvs.ontouchmove=e=>{if(e.touches[0]){e.preventDefault();move(e.touches[0].clientX,e.touches[0].clientY);}};
   cvs.ontouchend=()=>drag=false;
-  cvs.onwheel=e=>{e.preventDefault();zoom=Math.max(0.4,Math.min(2.8,zoom-e.deltaY*0.001));draw();};
+  cvs.onwheel=e=>{e.preventDefault();zoom=Math.max(0.5,Math.min(3.5,zoom-e.deltaY*0.001));draw();};
   activeViewers.set(wrap,{setDye:async k=>{wrap.dataset.dye=k;im=await getImg(item,k);draw();}});
   draw();
 }
-function detach3D(wrap){if(!activeViewers.has(wrap))return;wrap.querySelectorAll('canvas').forEach(c=>c.remove());activeViewers.delete(wrap);}
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)attach3D(e.target,e.target._item);else detach3D(e.target);}),{rootMargin:'200px'});
-function animate(){}
 
-let DATA={modName:'',repo:'',items:[]}, STATE=JSON.parse(localStorage.getItem('mod_cat_v1')||'{}');
-function saveState(){localStorage.setItem('mod_cat_v1',JSON.stringify(STATE));updateStats();}
-function updateStats(){const tot=DATA.items.length;let k=0,d=0;DATA.items.forEach(i=>{const s=STATE[i.id]&&STATE[i.id].st;if(s==='keep')k++;if(s==='drop')d++;});document.getElementById('stats').textContent='Всего: '+tot+' • ✅ Оставить: '+k+' • ❌ Убрать: '+d+' • Осталось: '+(tot-k-d);}
-function render(){
-  activeViewers.forEach((v,w)=>detach3D(w));io.disconnect();
-  const grid=document.getElementById('grid');grid.innerHTML='';
-  const ff=document.getElementById('folderFilter').value,sf=document.getElementById('statusFilter').value,q=document.getElementById('searchBox').value.toLowerCase();
-  DATA.items.filter(it=>{
-    const st=(STATE[it.id]&&STATE[it.id].st)||'todo';
-    if(ff&&it.folder!==ff)return false;
-    if(sf!=='all'&&st!==sf)return false;
-    if(q&&!it.name.toLowerCase().includes(q)&&!it.id.includes(q))return false;
-    return true;
-  }).forEach(it=>{
-    const cur=STATE[it.id]||{};
-    const card=document.createElement('div');card.className='card '+(cur.st||'');
-    const badges=[];
-    if(it.seat>=0)badges.push('🪑 Сидушка');
-    if(it.slots>0)badges.push('📦 Шкаф ('+it.slots+' сл.)');
-    if(it.light>0)badges.push('💡 Свет '+it.light);
-    if(it.dyeable)badges.push('🎨 Красится');
-    card.innerHTML='<div class="canvas-wrap"><div class="badges">'+badges.map(b=>'<span class="badge">'+b+'</span>').join('')+'</div></div>'
-      +'<div class="body"><div class="title">'+it.name+'</div><div class="sub">'+it.section+' / '+(it.folder||'Без папки')+'</div><div class="dyes"></div>'
-      +'<input class="note" placeholder="Комментарий (напр. перекрасить / убрать)..." value="'+(cur.note||'').replace(/"/g,'&quot;')+'">'
-      +'<div class="actions"><button class="btn-ok '+(cur.st==='keep'?'act':'')+'">✅ Оставить</button><button class="btn-no '+(cur.st==='drop'?'act':'')+'">❌ Убрать</button></div></div>';
-    grid.appendChild(card);
-    const wrap=card.querySelector('.canvas-wrap');wrap._item=it;io.observe(wrap);
-    if(it.dyeable){
-      const db=card.querySelector('.dyes');
-      Object.entries(DYE_COLS).forEach(([k,hex])=>{
-        const dot=document.createElement('div');dot.className='dye';dot.style.background=hex;dot.title=k;
-        dot.onclick=()=>{db.querySelectorAll('.dye').forEach(x=>x.classList.remove('act'));dot.classList.add('act');wrap.dataset.dye=k;const v=activeViewers.get(wrap);if(v)v.setDye(k);};
-        db.appendChild(dot);
-      });
-    }
-    const noteIn=card.querySelector('.note');
-    noteIn.oninput=()=>{STATE[it.id]={...STATE[it.id],note:noteIn.value};saveState();};
-    card.querySelector('.btn-ok').onclick=()=>{STATE[it.id]={...STATE[it.id],st:cur.st==='keep'?'':'keep'};saveState();render();};
-    card.querySelector('.btn-no').onclick=()=>{STATE[it.id]={...STATE[it.id],st:cur.st==='drop'?'':'drop'};saveState();render();};
-  });
-  updateStats();
+let DATA={modName:'',repo:'',token:'',items:[]}, STATE=JSON.parse(localStorage.getItem('mod_cat_v1')||'{}'), HISTORY=[], AUTO_SENT=false;
+function saveState(){localStorage.setItem('mod_cat_v1',JSON.stringify(STATE));}
+function getFiltered(){
+  const ff=document.getElementById('folderFilter').value;
+  return DATA.items.filter(it=>!ff||it.folder===ff);
+}
+function updateProgress(list){
+  const done=list.filter(i=>STATE[i.id]&&STATE[i.id].st).length, tot=list.length;
+  const pct=tot?Math.round(done*100/tot):0;
+  document.getElementById('stats').textContent=`Прогресс: ${done} из ${tot} (${pct}%)`;
+  document.getElementById('progBar').style.width=pct+'%';
+}
+function vote(id,st,note){
+  STATE[id]={st,note:note||''};HISTORY.push(id);saveState();renderCard();
+}
+function goBack(){
+  const last=HISTORY.pop();if(!last)return;
+  delete STATE[last].st;AUTO_SENT=false;saveState();renderCard();
+}
+function resetAll(){
+  if(!confirm('Сбросить все ответы и начать заново?'))return;
+  STATE={};HISTORY=[];AUTO_SENT=false;saveState();renderCard();
 }
 function buildReport(){
   const drop=[],keep=[];
-  DATA.items.forEach(i=>{const s=STATE[i.id];if(!s)return;const line='- '+i.name+' ('+i.id+')'+(s.note?' — '+s.note:'');if(s.st==='drop')drop.push(line);else if(s.st==='keep')keep.push(line);});
+  DATA.items.forEach(i=>{const s=STATE[i.id];if(!s||!s.st)return;const line='- '+i.name+' ('+i.id+')'+(s.note?' — '+s.note:'');if(s.st==='drop')drop.push(line);else if(s.st==='keep')keep.push(line);});
   return '### ❌ Убрать ('+drop.length+'):\n'+(drop.join('\n')||'нет')+'\n\n### ✅ Оставить ('+keep.length+'):\n'+(keep.join('\n')||'нет');
 }
-function copyReport(){navigator.clipboard.writeText(buildReport());alert('✔ Отчёт скопирован! Вставьте его в сообщение.');}
-function sendChoice(){
-  const rep=buildReport();navigator.clipboard.writeText(rep);
-  if(DATA.repo){
-    const gh='https://github.com/'+DATA.repo+'/issues/new?title='+encodeURIComponent('Выбор моделей из каталога')+'&body='+encodeURIComponent(rep);
-    window.open(gh,'_blank');
-  }else alert('✔ Список скопирован в буфер обмена! Вставьте его в сообщение.');
+async function autoSubmitReport(){
+  const rep=buildReport();
+  try{await navigator.clipboard.writeText(rep);}catch(e){}
+  const stEl=document.getElementById('sendStatus');
+  if(DATA.repo&&DATA.token){
+    if(stEl)stEl.textContent='⏳ Автоматически отправляю ответ...';
+    try{
+      const r=await fetch('https://api.github.com/repos/'+DATA.repo+'/issues',{method:'POST',headers:{'Authorization':'Bearer '+DATA.token,'Content-Type':'application/json'},body:JSON.stringify({title:'Выбор моделей из каталога',body:rep})});
+      if(r.ok){if(stEl)stEl.textContent='✅ Готово! Выбор автоматически отправлен автору мода!';return;}
+    }catch(e){}
+  }
+  if(stEl)stEl.textContent='📋 Список автоматически скопирован! Нажмите кнопку ниже, чтобы отправить.';
+  if(!AUTO_SENT&&DATA.repo){
+    AUTO_SENT=true;
+    window.open('https://github.com/'+DATA.repo+'/issues/new?title='+encodeURIComponent('Выбор моделей из каталога')+'&body='+encodeURIComponent(rep),'_blank');
+  }
+}
+function renderCard(){
+  const deck=document.getElementById('deck'), list=getFiltered();
+  updateProgress(list);
+  const next=list.find(it=>!STATE[it.id]||!STATE[it.id].st);
+  if(!next){
+    const rep=buildReport();
+    deck.innerHTML='<div class="done-box"><h2>🎉 Все модели просмотрены!</h2><div id="sendStatus" style="color:#4ade80;font-weight:700"></div>'
+      +'<div class="rep-preview">'+rep.replace(/</g,'&lt;')+'</div>'
+      +'<button class="btn-ok" onclick="autoSubmitReport()">📤 Отправить / Скопировать ещё раз</button>'
+      +'<button class="btn-back" onclick="resetAll()">🔄 Пройти заново</button></div>';
+    autoSubmitReport();
+    return;
+  }
+  const cur=STATE[next.id]||{}, badges=[];
+  if(next.seat>=0)badges.push('🪑 Сидушка');
+  if(next.slots>0)badges.push('📦 Шкаф ('+next.slots+' сл.)');
+  if(next.light>0)badges.push('💡 Свет '+next.light);
+  if(next.dyeable)badges.push('🎨 Красится');
+  deck.innerHTML='<div class="card"><div class="canvas-wrap"><div class="badges">'+badges.map(b=>'<span class="badge">'+b+'</span>').join('')+'</div><div class="zoom-hint">Крутите пальцем / колёсиком</div></div>'
+    +'<div class="body"><div><div class="title">'+next.name+'</div><div class="sub">'+next.section+' / '+(next.folder||'Без папки')+'</div></div>'
+    +'<div class="dyes"></div>'
+    +'<input class="note" id="noteIn" placeholder="Заметка (напр. перекрасить / сделать меньше)..." value="'+(cur.note||'').replace(/"/g,'&quot;')+'">'
+    +'<div class="swipe-btns"><button class="btn-no" id="btnNo">✖ Убрать</button><button class="btn-ok" id="btnOk">✔ Оставить</button></div></div></div>';
+  const wrap=deck.querySelector('.canvas-wrap');
+  attach3D(wrap,next);
+  if(next.dyeable){
+    const db=deck.querySelector('.dyes');
+    Object.entries(DYE_COLS).forEach(([k,hex])=>{
+      const dot=document.createElement('div');dot.className='dye';dot.style.background=hex;dot.title=k;
+      dot.onclick=()=>{db.querySelectorAll('.dye').forEach(x=>x.classList.remove('act'));dot.classList.add('act');const v=activeViewers.get(wrap);if(v)v.setDye(k);};
+      db.appendChild(dot);
+    });
+  }
+  const noteIn=document.getElementById('noteIn');
+  document.getElementById('btnNo').onclick=()=>vote(next.id,'drop',noteIn.value);
+  document.getElementById('btnOk').onclick=()=>vote(next.id,'keep',noteIn.value);
 }
 async function boot(){
   try{
     const idx=await(await fetch('data/index.json')).json();
-    DATA.modName=idx.modName;DATA.repo=idx.repo;
-    document.getElementById('modTitle').textContent='Каталог: '+idx.modName;
-    const sel=document.getElementById('folderFilter');
-    document.getElementById('statusFilter').onchange=render;document.getElementById('searchBox').oninput=render;sel.onchange=render;
-    animate();
+    DATA.modName=idx.modName;DATA.repo=idx.repo||'';DATA.token=idx.token||'';
+    document.getElementById('modTitle').textContent=idx.modName;
+    const sel=document.getElementById('folderFilter');sel.onchange=renderCard;
     for(const url of idx.chunks){
       const part=await(await fetch(url)).json();
       DATA.items.push(...part);
       const folders=[...new Set(DATA.items.map(i=>i.folder).filter(Boolean))].sort();
-      const curVal=sel.value;sel.innerHTML='<option value="">Все папки</option>';
+      const curVal=sel.value;sel.innerHTML='<option value="">Все папки ('+DATA.items.length+')</option>';
       folders.forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent='📁 '+f;sel.appendChild(o);});
       sel.value=curVal;
-      render();
+      if(DATA.items.length===part.length)renderCard();
     }
-  }catch(err){document.getElementById('modTitle').textContent='Ошибка загрузки: '+err;}
+    renderCard();
+  }catch(err){document.getElementById('modTitle').textContent='Ошибка: '+err;}
 }
 boot();
