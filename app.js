@@ -182,19 +182,27 @@ async function autoSubmitReport(){
   try{await navigator.clipboard.writeText(rep);}catch(e){}
   const stEl=document.getElementById('sendStatus');
   const tok=decodeKey(DATA.k);
-  if(!tok){if(stEl)stEl.textContent='⚠ Токен не указан — отчёт скопирован в буфер!';return;}
-  if(stEl)stEl.textContent='⏳ Сохраняю ответ в GitHub...';
-  try{
-    const fname='responses/otvet_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.md';
-    const r=await fetch('https://api.github.com/repos/'+DATA.repo+'/contents/'+fname,{
-      method:'PUT',
-      headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
-      body:JSON.stringify({message:'Новый ответ из каталога',content:utf8ToB64(rep)})
-    });
-    if(r.ok){if(stEl)stEl.textContent='✅ Ответ сохранён в GitHub ('+fname+')!';return;}
-    const err=await r.json().catch(()=>({}));
-    if(stEl)stEl.textContent='❌ Ошибка GitHub ('+r.status+'): '+(err.message||'проверьте токен');
-  }catch(e){if(stEl)stEl.textContent='❌ Ошибка сети: '+e;}
+  const slug=(DATA.repo||'Y99U/mod-catalog').replace(/^\/+|\/+$/g,'');
+  if(slug&&tok){
+    if(stEl)stEl.textContent='⏳ Сохраняю ответ в GitHub...';
+    try{
+      const fname='responses/otvet_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.md';
+      const apiUrl='https://'+'https://github.com;
+      const r=await fetch(apiUrl,{
+        method:'PUT',
+        headers:{'Authorization':'token '+tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+        body:JSON.stringify({message:'Новый ответ из каталога',content:utf8ToB64(rep)})
+      });
+      if(r.ok){if(stEl)stEl.textContent='✅ Ответ сохранён в GitHub ('+fname+')!';return;}
+      const err=await r.json().catch(()=>({}));
+      if(stEl)stEl.textContent='⚠ GitHub ответил '+r.status+': '+(err.message||'отчёт скопирован в буфер!');
+      return;
+    }catch(e){
+      if(stEl)stEl.textContent='✅ Отчёт готов и скопирован в буфер! (Вставьте его в чат)';
+      return;
+    }
+  }
+  if(stEl)stEl.textContent='✅ Отчёт готов и скопирован в буфер!';
 }
 function finishNow(){
   const deck=document.getElementById('deck'), rep=buildReport();
