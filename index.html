@@ -3,8 +3,6 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Каталог 3D-моделей мода</title>
-<script src="https://jsdelivr.net/build/three.min.js"></script>
-<script src="https://jsdelivr.net/examples/js/controls/OrbitControls.js"></script>
 <style>
 :root{--bg:#12151e;--card:#1b202e;--brd:#2d3548;--txt:#e2e8f0;--acc:#38bdf8;--ok:#22c55e;--no:#ef4444}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
@@ -30,7 +28,7 @@ button{cursor:pointer;font-weight:600;transition:.15s} button:hover{border-color
 .note{width:100%;font-size:12px;padding:6px 8px}
 </style>
 </head>
-<body>
+<body style="background:#12151e;color:#e2e8f0">
 <header>
   <div><h2 id="modTitle">Загрузка каталога...</h2><div class="sub" id="stats">Покрутите модель мышкой • Колесо — зум</div></div>
   <div class="filters">
@@ -42,10 +40,12 @@ button{cursor:pointer;font-weight:600;transition:.15s} button:hover{border-color
   </div>
 </header>
 <div class="grid" id="grid"></div>
+<script src="https://cloudflare.com"></script>
+<script src="https://jsdelivr.net"></script>
 <script>
 const DYE_COLS={white:'#F9FFFE',light_gray:'#9D9D97',gray:'#474F52',black:'#28282E',brown:'#96623C',red:'#D9433B',orange:'#F98A28',yellow:'#FEE04D',lime:'#8CD428',green:'#6B9422',cyan:'#22B5B5',light_blue:'#4CC4EB',blue:'#4B56C9',purple:'#9D42D1',magenta:'#D95ECE',pink:'#F797B5'};
-const texLoader=new THREE.TextureLoader(), texCache={}, viewers=[];
-function getTex(url){if(!url)return null;if(texCache[url])return texCache[url];const t=texLoader.load(url);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.encoding=THREE.sRGBEncoding;texCache[url]=t;return t;}
+const texLoader=typeof THREE!=='undefined'?new THREE.TextureLoader():null, texCache={}, activeViewers=new Map();
+function getTex(url){if(!url||!texLoader)return null;if(texCache[url])return texCache[url];const t=texLoader.load(url);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.encoding=THREE.sRGBEncoding;texCache[url]=t;return t;}
 function buildMesh(item,dyeKey){
   const grp=new THREE.Group();
   const baseUrl=(dyeKey&&item.dyeTextures&&item.dyeTextures[dyeKey])||(item.textures&&item.textures.base)||(item.textures&&item.textures['0']);
@@ -67,24 +67,33 @@ function buildMesh(item,dyeKey){
   });
   return grp;
 }
-function mount3D(wrap,item){
+function attach3D(wrap,item){
+  if(typeof THREE==='undefined'||activeViewers.has(wrap))return;
+  const w=wrap.clientWidth||280;
   const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,1.15));const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(12,24,18);sc.add(dl);
   const grid=new THREE.GridHelper(24,12,0x334155,0x1e293b);grid.position.y=-8;sc.add(grid);
-  let model=buildMesh(item,null);sc.add(model);
-  const cam=new THREE.PerspectiveCamera(40,wrap.clientWidth/240,0.1,500);cam.position.set(22,18,26);
-  const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setSize(wrap.clientWidth,240);ren.setPixelRatio(Math.min(2,window.devicePixelRatio));
+  let model=buildMesh(item,wrap.dataset.dye||null);sc.add(model);
+  const cam=new THREE.PerspectiveCamera(40,w/240,0.1,500);cam.position.set(22,18,26);
+  const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setSize(w,240);ren.setPixelRatio(Math.min(2,window.devicePixelRatio));
   wrap.appendChild(ren.domElement);
-  const ctrl=new THREE.OrbitControls(cam,ren.domElement);ctrl.enableDamping=true;ctrl.target.set(0,0,0);
-  const vw={ren,sc,cam,ctrl,wrap,setDye:(k)=>{sc.remove(model);model=buildMesh(item,k);sc.add(model);}};
-  viewers.push(vw);return vw;
+  const ctrl=THREE.OrbitControls?new THREE.OrbitControls(cam,ren.domElement):null;
+  if(ctrl){ctrl.enableDamping=true;ctrl.target.set(0,0,0);}
+  activeViewers.set(wrap,{ren,sc,cam,ctrl,setDye:(k)=>{wrap.dataset.dye=k;sc.remove(model);model=buildMesh(item,k);sc.add(model);}});
 }
-function animate(){requestAnimationFrame(animate);viewers.forEach(v=>{if(v.wrap.offsetParent){v.ctrl.update();v.ren.render(v.sc,v.cam);}});}
+function detach3D(wrap){
+  const v=activeViewers.get(wrap);if(!v)return;
+  v.ren.dispose();if(v.ren.domElement.parentNode)v.ren.domElement.remove();activeViewers.delete(wrap);
+}
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)attach3D(e.target,e.target._item);else detach3D(e.target);});
+},{rootMargin:'250px'});
+function animate(){requestAnimationFrame(animate);activeViewers.forEach(v=>{if(v.ctrl)v.ctrl.update();v.ren.render(v.sc,v.cam);});}
 
 let DATA={items:[]}, STATE=JSON.parse(localStorage.getItem('mod_cat_v1')||'{}');
 function saveState(){localStorage.setItem('mod_cat_v1',JSON.stringify(STATE));updateStats();}
 function updateStats(){const tot=DATA.items.length;let k=0,d=0;DATA.items.forEach(i=>{const s=STATE[i.id]&&STATE[i.id].st;if(s==='keep')k++;if(s==='drop')d++;});document.getElementById('stats').textContent='Всего: '+tot+' • ✅ Оставить: '+k+' • ❌ Убрать: '+d+' • Осталось: '+(tot-k-d);}
 function render(){
-  viewers.forEach(v=>v.ren.dispose());viewers.length=0;
+  activeViewers.forEach((v,w)=>detach3D(w));io.disconnect();
   const grid=document.getElementById('grid');grid.innerHTML='';
   const ff=document.getElementById('folderFilter').value,sf=document.getElementById('statusFilter').value,q=document.getElementById('searchBox').value.toLowerCase();
   DATA.items.filter(it=>{
@@ -106,12 +115,12 @@ function render(){
       +'<input class="note" placeholder="Комментарий (напр. перекрасить / убрать)..." value="'+(cur.note||'').replace(/"/g,'&quot;')+'">'
       +'<div class="actions"><button class="btn-ok '+(cur.st==='keep'?'act':'')+'">✅ Оставить</button><button class="btn-no '+(cur.st==='drop'?'act':'')+'">❌ Убрать</button></div></div>';
     grid.appendChild(card);
-    const vw=mount3D(card.querySelector('.canvas-wrap'),it);
+    const wrap=card.querySelector('.canvas-wrap');wrap._item=it;io.observe(wrap);
     if(it.dyeable){
       const db=card.querySelector('.dyes');
       Object.entries(DYE_COLS).forEach(([k,hex])=>{
         const dot=document.createElement('div');dot.className='dye';dot.style.background=hex;dot.title=k;
-        dot.onclick=()=>{db.querySelectorAll('.dye').forEach(x=>x.classList.remove('act'));dot.classList.add('act');vw.setDye(k);};
+        dot.onclick=()=>{db.querySelectorAll('.dye').forEach(x=>x.classList.remove('act'));dot.classList.add('act');wrap.dataset.dye=k;const v=activeViewers.get(wrap);if(v)v.setDye(k);};
         db.appendChild(dot);
       });
     }
