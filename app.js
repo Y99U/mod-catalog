@@ -129,23 +129,31 @@ async function attach3D(wrap,item){
   const cvs=document.createElement('canvas');cvs.width=wrap.clientWidth||340;cvs.height=wrap.clientHeight||320;wrap.appendChild(cvs);
   const gl=cvs.getContext('webgl',{alpha:true,antialias:true});if(!gl)return;
   const vs='attribute vec3 aPos;attribute vec2 aUv;attribute float aSh;uniform vec2 uRot;uniform vec2 uScale;uniform float uSpan;varying vec2 vUv;varying float vSh;void main(){float cy=cos(uRot.x),sy=sin(uRot.x),cp=cos(uRot.y),sp=sin(uRot.y);vec3 r1=vec3(aPos.x*cy-aPos.z*sy,aPos.y,aPos.x*sy+aPos.z*cy);vec3 r2=vec3(r1.x,r1.y*cp-r1.z*sp,r1.y*sp+r1.z*cp);float d=uSpan*3.2;float w=max(0.1,1.0-r2.z/d);gl_Position=vec4(r2.x*uScale.x,r2.y*uScale.y,-r2.z/(uSpan*2.0),w);vUv=aUv;vSh=aSh;}';
-  const fs='precision mediump float;uniform sampler2D uTex;uniform int uHas;varying vec2 vUv;varying float vSh;void main(){vec4 c=uHas==1?texture2D(uTex,vUv):vec4(0.6,0.7,0.8,1.0);if(c.a<0.1)discard;gl_FragColor=vec4(c.rgb*vSh,c.a);}';
+  const fs='precision mediump float;uniform sampler2D uTex;uniform int uHas;uniform vec2 uAnim;varying vec2 vUv;varying float vSh;void main(){vec2 uv=vec2(vUv.x,(vUv.y+uAnim.x)/uAnim.y);vec4 c=uHas==1?texture2D(uTex,uv):vec4(0.6,0.7,0.8,1.0);if(c.a<0.1)discard;gl_FragColor=vec4(c.rgb*vSh,c.a);}';
   const sh=(tp,src)=>{const o=gl.createShader(tp);gl.shaderSource(o,src);gl.compileShader(o);return o;};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
   const geo=buildBatches(item.cubes);
   const gpuBatches=geo.batches.map(b=>{const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,b.buf,gl.STATIC_DRAW);return{tIdx:b.tIdx,vb,count:b.count};});
   const aPos=gl.getAttribLocation(pr,'aPos'),aUv=gl.getAttribLocation(pr,'aUv'),aSh=gl.getAttribLocation(pr,'aSh');
   gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aUv);gl.enableVertexAttribArray(aSh);
-  const uRot=gl.getUniformLocation(pr,'uRot'),uScale=gl.getUniformLocation(pr,'uScale'),uSpan=gl.getUniformLocation(pr,'uSpan'),uHas=gl.getUniformLocation(pr,'uHas');
+  const uRot=gl.getUniformLocation(pr,'uRot'),uScale=gl.getUniformLocation(pr,'uScale'),uSpan=gl.getUniformLocation(pr,'uSpan'),uHas=gl.getUniformLocation(pr,'uHas'),uAnim=gl.getUniformLocation(pr,'uAnim');
   let glTexs=[];
   const loadTexs=async dk=>{
-    glTexs.forEach(t=>gl.deleteTexture(t));
+    glTexs.forEach(t=>gl.deleteTexture(t.tex));
     const imgs=await getImgs(item,dk);
-    glTexs=imgs.map(im=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(im&&im.width)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);return t;});
+    glTexs=imgs.map(im=>{
+      const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      let frames=1;
+      if(im&&im.width){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);if(im.height>im.width&&im.height%im.width===0)frames=im.height/im.width;}
+      return{tex:t,frames,has:!!(im&&im.width)};
+    });
   };
   await loadTexs(wrap.dataset.dye||null);
-  let yaw=-0.65,pitch=0.42,zoom=1.0,drag=false,lx=0,ly=0;
+  let yaw=-0.65,pitch=0.42,zoom=1.0,drag=false,lx=0,ly=0,frameTick=0,animTimer=null;
   const draw=()=>{
+    if(!cvs.isConnected){if(animTimer)clearInterval(animTimer);return;}
     gl.viewport(0,0,cvs.width,cvs.height);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const asp=cvs.width/Math.max(1,cvs.height),s=(1.25*zoom)/geo.span;
     gl.uniform2f(uRot,yaw,pitch);gl.uniform2f(uScale,s/asp,s);gl.uniform1f(uSpan,geo.span);
@@ -153,10 +161,12 @@ async function attach3D(wrap,item){
       gl.bindBuffer(gl.ARRAY_BUFFER,b.vb);
       gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aUv,2,gl.FLOAT,false,24,12);gl.vertexAttribPointer(aSh,1,gl.FLOAT,false,24,20);
       const tx=glTexs[b.tIdx]||glTexs[0];
-      if(tx){gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform1i(uHas,1);}else gl.uniform1i(uHas,0);
+      if(tx&&tx.has){gl.bindTexture(gl.TEXTURE_2D,tx.tex);gl.uniform1i(uHas,1);gl.uniform2f(uAnim,frameTick%tx.frames,tx.frames);}
+      else{gl.uniform1i(uHas,0);gl.uniform2f(uAnim,0,1);}
       gl.drawArrays(gl.TRIANGLES,0,b.count);
     });
   };
+  if(glTexs.some(t=>t.frames>1))animTimer=setInterval(()=>{frameTick++;draw();},140);
   const down=(x,y)=>{drag=true;lx=x;ly=y;},move=(x,y)=>{if(!drag)return;yaw-=(x-lx)*0.015;pitch=Math.max(-1.4,Math.min(1.4,pitch+(y-ly)*0.015));lx=x;ly=y;draw();};
   cvs.onmousedown=e=>down(e.clientX,e.clientY);window.onmouseup=()=>drag=false;window.onmousemove=e=>move(e.clientX,e.clientY);
   cvs.ontouchstart=e=>{if(e.touches[0])down(e.touches[0].clientX,e.touches[0].clientY);};
