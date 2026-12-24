@@ -187,7 +187,7 @@ async function autoSubmitReport(){
     if(stEl)stEl.textContent='⏳ Сохраняю ответ в GitHub...';
     try{
       const fname='responses/otvet_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.md';
-      const apiUrl='https://'+'https://github.com;
+      const apiUrl='https://api.github.com/repos/'+slug+'/contents/'+fname;
       const r=await fetch(apiUrl,{
         method:'PUT',
         headers:{'Authorization':'token '+tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
