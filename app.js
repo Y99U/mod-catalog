@@ -128,7 +128,7 @@ async function attach3D(wrap,item){
   wrap.querySelectorAll('canvas').forEach(c=>c.remove());
   const cvs=document.createElement('canvas');cvs.width=wrap.clientWidth||340;cvs.height=wrap.clientHeight||320;wrap.appendChild(cvs);
   const gl=cvs.getContext('webgl',{alpha:true,antialias:true});if(!gl)return;
-  const vs='attribute vec3 aPos;attribute vec2 aUv;attribute float aSh;uniform vec2 uRot;uniform vec2 uScale;varying vec2 vUv;varying float vSh;void main(){float cy=cos(uRot.x),sy=sin(uRot.x),cp=cos(uRot.y),sp=sin(uRot.y);vec3 r1=vec3(aPos.x*cy-aPos.z*sy,aPos.y,aPos.x*sy+aPos.z*cy);vec3 r2=vec3(r1.x,r1.y*cp-r1.z*sp,r1.y*sp+r1.z*cp);float persp=1.0/(1.0-r2.z*0.012);gl_Position=vec4(r2.x*uScale.x*persp,r2.y*uScale.y*persp,-r2.z*0.02,1.0);vUv=aUv;vSh=aSh;}';
+  const vs='attribute vec3 aPos;attribute vec2 aUv;attribute float aSh;uniform vec2 uRot;uniform vec2 uScale;uniform float uSpan;varying vec2 vUv;varying float vSh;void main(){float cy=cos(uRot.x),sy=sin(uRot.x),cp=cos(uRot.y),sp=sin(uRot.y);vec3 r1=vec3(aPos.x*cy-aPos.z*sy,aPos.y,aPos.x*sy+aPos.z*cy);vec3 r2=vec3(r1.x,r1.y*cp-r1.z*sp,r1.y*sp+r1.z*cp);float d=uSpan*3.2;float w=max(0.1,1.0-r2.z/d);gl_Position=vec4(r2.x*uScale.x,r2.y*uScale.y,-r2.z/(uSpan*2.0),w);vUv=aUv;vSh=aSh;}';
   const fs='precision mediump float;uniform sampler2D uTex;uniform int uHas;varying vec2 vUv;varying float vSh;void main(){vec4 c=uHas==1?texture2D(uTex,vUv):vec4(0.6,0.7,0.8,1.0);if(c.a<0.1)discard;gl_FragColor=vec4(c.rgb*vSh,c.a);}';
   const sh=(tp,src)=>{const o=gl.createShader(tp);gl.shaderSource(o,src);gl.compileShader(o);return o;};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
@@ -136,7 +136,7 @@ async function attach3D(wrap,item){
   const gpuBatches=geo.batches.map(b=>{const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,b.buf,gl.STATIC_DRAW);return{tIdx:b.tIdx,vb,count:b.count};});
   const aPos=gl.getAttribLocation(pr,'aPos'),aUv=gl.getAttribLocation(pr,'aUv'),aSh=gl.getAttribLocation(pr,'aSh');
   gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aUv);gl.enableVertexAttribArray(aSh);
-  const uRot=gl.getUniformLocation(pr,'uRot'),uScale=gl.getUniformLocation(pr,'uScale'),uHas=gl.getUniformLocation(pr,'uHas');
+  const uRot=gl.getUniformLocation(pr,'uRot'),uScale=gl.getUniformLocation(pr,'uScale'),uSpan=gl.getUniformLocation(pr,'uSpan'),uHas=gl.getUniformLocation(pr,'uHas');
   let glTexs=[];
   const loadTexs=async dk=>{
     glTexs.forEach(t=>gl.deleteTexture(t));
@@ -148,7 +148,7 @@ async function attach3D(wrap,item){
   const draw=()=>{
     gl.viewport(0,0,cvs.width,cvs.height);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const asp=cvs.width/Math.max(1,cvs.height),s=(1.25*zoom)/geo.span;
-    gl.uniform2f(uRot,yaw,pitch);gl.uniform2f(uScale,s/asp,s);
+    gl.uniform2f(uRot,yaw,pitch);gl.uniform2f(uScale,s/asp,s);gl.uniform1f(uSpan,geo.span);
     gpuBatches.forEach(b=>{
       gl.bindBuffer(gl.ARRAY_BUFFER,b.vb);
       gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aUv,2,gl.FLOAT,false,24,12);gl.vertexAttribPointer(aSh,1,gl.FLOAT,false,24,20);

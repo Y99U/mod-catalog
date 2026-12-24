@@ -4087,409 +4087,6 @@
     ]
   },
   {
-    "id": "terracotta_amphora",
-    "name": "terracotta_amphora",
-    "light": 0,
-    "seat": -1.0,
-    "slots": 0,
-    "dyeable": false,
-    "texList": [
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFZ0lEQVR4AeyZPYwVVRTH501iQWOlxNirCctGSwvtjJ2N1dYmxs7ajlhhaYyJsbfYWNjYGAMVkFBCliUBCjrCV0VDQfHgN+x/OO+8M3funfdg2Zt54c8593zde865c++8t+3+D18uL5z7ehBWDw+8vZcx/umLT5c5aI4++Pi4dmz18L99+/kyAnMiPwo7Str3PjjV3Dx4Mohrh6902ILH95+u2D989Kwfo8NGM394+lQTQXpRfErW8eM/VxcRfrl8vZMr7hhtZRAFQxYFJGH5eWp1JO71Gg/pmDNCtA46zW6wQKY5cmhLx+49fNrZEshuO3hknXKD/4hvEYWy64j0kez0++80e39eWlggi2yHZN0joG6wDb/6+f8FYEFQZNYZuR1vi2ceraM0Jl0HpX7Y948AA4+o+yzU2/nx6yqSn2cb47UCkDTQtpoySU6RpsQd8tGZMaRPydcKQOIphyk6trbFlBiRDwcuzbJAFtkOyVYKwNbl4KODUIAMZw4x8amDxurwwTdCShfZS4af1kHnaZgFMtnm0JUCEIiDzwIZgegghWFy6JnddxtAwlABHTb4ABYcAd0UaB3/7u8vbx8chECXG7svAKeo3qLgPXIDyo57O8J3f/zVnL90rcfyxYdE5Me8Oev4ZGen+Xh3dxEBneKN0e494MxRNz/bedlVjT2ls3R4LGiOjY9BbM2Xsw75020KCOAlz6UtW1xb3vKSWYqehQK9tnLoMPaIuoiMji3cB1nugr0d3cYfwHv92Lh/BMYMvZ5nXzKKIF6ULmKjrsIjk95T+53D8iq0pei9/9RxXwC20IvHMfyHThPYZElKkB5qbbQzkKfAeaHDEjvxEcUWG3Dr8LBhfQAeWQn6Anx09mzjdmY/RGeDkqAHXQHIsRWFFyKZdKKc8inITvSbvb3+IISXfIh6eV8AKagk24CxKHwKdAk9C4cCdgaHIWDM+ZG6ozkf5K94+Hlggy3dZq0R0Hm/ofFaAWy32QLeMVociwKyxUaJSzZG8ccPYAsdArZXfj/f/Hfu+xB3//610XVKrBTWCkDSgO4D78xBpoPNU7pOl+0zyi1C932cTccUgRhDRUInG/ghrBXAJn3nxo01PzprT2TLo5ND7uEn+xJK0tiLwnukdNZ2rQB0HwModyt8BCawiGyQ8UWF7Qi/LfjOMrYomacvAN2m+xHQlQTFNufEx+640ReAbtP1COhyF8oJDbCnCAAeGYB/m9AXYNuLso8H/Lbjbyve5ALYZw5eC7K8ZKIp3SZFwtdC8+XQlgOKgwrkOHC6++tPY3Q5MSKbVHEie2Qpn5QOXyHcAfwSJFAYy8vxuCkdZw0kGgGdbOCH0PLywv0NSJSE6aTASww8AbDhff/CxQf9X4L0HoAMHXZTwGKjRCQjpnhsednipSsFbPBLofu7AG9rAkl6BxWBQhAU+ImRARbn/TVO6fD1Me3Y6uEVc1MaPgK6ukSnTKJuiU6J8SZ8wgIwsU2e+5sxQJcC3QG2e/DIQMr3OHTdb4I8+wLb/DgW8rrmHIsb7gAORl1tFIZvgHQRjAU8afqVH0U5CDnwALzAmB8e7PcExict2Wi9Ky9CXIG8GAF4gTHfB+z3BMZRwJMm6x4BDjdBCXCnA+SS1UhbfzdrzPVFwhrD14huB5CkYJOkCMDKauO7ApCkQIIUAyr4seQ10K4AJOKTZCygrxV9AdgBSpI3Ng/paqNdAdRpaG0JjuXT+k4zHnOqSd/tgJoSKs1lLkBpxWqzn3dAbR0tzWfeAaUVq81+3gG1dbQ0n3kHlFasNvt5B9TW0dJ85h1QWrHa7OcdUFtHS/OZd0BpxWqzn3fASe/oput/DgAA//+PiVslAAAABklEQVQDAFTdbMwsxv/IAAAAAElFTkSuQmCC"
-    ],
-    "cubes": [
-      {
-        "from": [
-          3.0,
-          0.0,
-          3.0
-        ],
-        "to": [
-          13.0,
-          8.0,
-          13.0
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          3.0,
-          0.0,
-          5.5,
-          2.5,
-          5.5,
-          0.0,
-          8.0,
-          2.5,
-          3.0,
-          2.5,
-          5.5,
-          4.5,
-          3.0,
-          2.5,
-          5.5,
-          4.5,
-          3.0,
-          2.5,
-          5.5,
-          4.5,
-          3.0,
-          2.5,
-          5.5,
-          4.5
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          5.0,
-          8.0,
-          5.0
-        ],
-        "to": [
-          11.0,
-          14.0,
-          11.0
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 60,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          5.5,
-          2.5,
-          7.0,
-          4.0,
-          5.5,
-          2.5,
-          7.0,
-          4.0,
-          5.5,
-          2.5,
-          7.0,
-          4.0,
-          5.5,
-          2.5,
-          7.0,
-          4.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          5.0,
-          8.0,
-          5.0
-        ],
-        "to": [
-          11.0,
-          14.0,
-          11.0
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 60,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          7.0,
-          2.5,
-          8.5,
-          4.0,
-          7.0,
-          2.5,
-          8.5,
-          4.0,
-          7.0,
-          2.5,
-          8.5,
-          4.0,
-          7.0,
-          2.5,
-          8.5,
-          4.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          4.0,
-          14.0,
-          4.0
-        ],
-        "to": [
-          12.0,
-          16.0,
-          12.0
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          3.0,
-          4.5,
-          5.0,
-          6.5,
-          5.0,
-          5.5,
-          7.0,
-          7.5,
-          3.0,
-          6.5,
-          5.0,
-          7.0,
-          3.0,
-          6.5,
-          5.0,
-          7.0,
-          3.0,
-          6.5,
-          5.0,
-          7.0,
-          3.0,
-          6.5,
-          5.0,
-          7.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          11.0,
-          8.0,
-          7.0
-        ],
-        "to": [
-          15.0,
-          14.0,
-          9.0
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          5.5,
-          4.0,
-          6.5,
-          4.25,
-          5.5,
-          5.25,
-          6.5,
-          5.5,
-          5.5,
-          4.0,
-          6.5,
-          5.5,
-          6.5,
-          4.0,
-          5.5,
-          5.5,
-          6.25,
-          4.0,
-          6.5,
-          5.5,
-          5.5,
-          4.0,
-          5.75,
-          5.5
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          13.0,
-          12.0,
-          9.0
-        ],
-        "to": [
-          11.0,
-          10.0,
-          7.0
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 19,
-        "uv": [
-          6.0,
-          5.25,
-          6.5,
-          5.0,
-          6.0,
-          4.5,
-          6.5,
-          4.25,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          5.75,
-          5.0,
-          6.0,
-          4.5,
-          0.0,
-          0.0,
-          0.0,
-          0.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      }
-    ]
-  },
-  {
     "id": "ornament_mistletoe",
     "name": "ornament_mistletoe",
     "light": 0,
@@ -4742,1190 +4339,6 @@
           0.0,
           0.0,
           0.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      }
-    ]
-  },
-  {
-    "id": "festive_gnome",
-    "name": "festive_gnome",
-    "light": 0,
-    "seat": -1.0,
-    "slots": 0,
-    "dyeable": true,
-    "dyeMode": "AUTO",
-    "texList": [
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAC0klEQVR4AbSWv1IUQRDGZyfS0lcw0jtKE+A2NjHSxAheQFNfgYgqn8BIS14ASkPNje+ARIs7iSjIKaAgoQZ+U9tTfbMzuwu3UHz0119Pz7/t6cKa6sdVP+PZecWcg4MgVARtOr2svLrRsWr6rAkbYMRsdmVGL56YrZ2JBxxM/l94Hx2ONhg8Moz/vbNrNNCIMV8XWNl/cfszHD4uUkl7ewdB1vxw/1/QhQTt5zdjgAQy1nIiIHH4h7WRAXDR72qnu0cGtOXZcvC0AHIT8NvL8L9wJlhZWcJ4aO6FzJ+lzc0CZMJBthQUi6OkTozGN+dGAByN8X1grghTE3IL/jrUHzTGPl9+iZlDSpsbEDn+E3AiwMRyG4zTHF9Dqv3t2qrR4AUQ02ObuP2+PXZUNoBzUEnQXDSxvBj9/DQn9mt74lKQfLH243pZaOgmApeBKct1c3osEM5Y7cNFw2qEIuS6AVfI5+D0nEQPjjljc5rEQl+IB1Z+qIHKNyxOLaROn9IkL2V1LbxbHyWbnK8BklkYwKmF1OljTS9AHhANy+lZGEsszkfzz5AC1CDQFXwqWQCu81gcXyw8hn29/Mq3XZqMBvXQduVyIhaQTYgmNl4w9i2JXFcKxOKEnM8mcrEm3Z4YZ/7s/zXsGJwV1wbA2yZNvXO0pgXjmK8BLdLrtd/E9fvWvCknjtU2IC8hHvhQfm0D8hq6Lqg/k+Zd80MrpuKBtGX346s72NhwTRNRJ8QpVgAXDd4FvhXzPwGJQCcNV59pN8s5OcgOaAj4Viytl7dPFwRb16UBcPKxGmh9wLIo4PRxJ+tjgbY5LIsCvj8baUvoOz5XA2yk7wXa5gs18Pn9G/epLBurvm2y+8RDHzg5PvX5/Nsdg0BKQ18UYQNfxuMCMCHtWIAvSGkSu68NG5AJ6IS0YwE+MWysoS+K2gbohPQFAT6LYGMNfVHUNrDohHF+m38DAAD//xVkZNEAAAAGSURBVAMAsjVCXxoiq+YAAAAASUVORK5CYII="
-    ],
-    "cubes": [
-      {
-        "from": [
-          7.0,
-          18.25,
-          10.5
-        ],
-        "to": [
-          9.0,
-          23.25,
-          12.5
-        ],
-        "piv": [
-          8.0,
-          9.25,
-          11.0
-        ],
-        "rot": [
-          22.5,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          11.0,
-          0.0,
-          12.0,
-          1.0,
-          11.0,
-          0.0,
-          12.0,
-          1.0,
-          1.0,
-          0.0,
-          2.0,
-          2.5,
-          1.0,
-          0.0,
-          2.0,
-          2.5,
-          1.0,
-          0.0,
-          2.0,
-          2.5,
-          1.0,
-          0.0,
-          2.0,
-          2.5
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          7.0,
-          18.25,
-          10.5
-        ],
-        "to": [
-          9.0,
-          23.25,
-          12.5
-        ],
-        "piv": [
-          8.0,
-          9.25,
-          11.0
-        ],
-        "rot": [
-          22.5,
-          0.0,
-          0.0
-        ],
-        "mask": 60,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          2.5,
-          0.0,
-          0.0,
-          1.0,
-          2.5,
-          0.0,
-          0.0,
-          1.0,
-          2.5,
-          0.0,
-          0.0,
-          1.0,
-          2.5
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          6.0,
-          13.25,
-          9.5
-        ],
-        "to": [
-          10.0,
-          18.25,
-          13.5
-        ],
-        "piv": [
-          8.0,
-          9.25,
-          11.0
-        ],
-        "rot": [
-          22.5,
-          0.0,
-          0.0
-        ],
-        "mask": 60,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          2.0,
-          2.5,
-          4.0,
-          5.0,
-          2.0,
-          2.5,
-          4.0,
-          5.0,
-          2.0,
-          2.5,
-          4.0,
-          5.0,
-          2.0,
-          2.5,
-          4.0,
-          5.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          6.0,
-          13.25,
-          9.5
-        ],
-        "to": [
-          10.0,
-          18.25,
-          13.5
-        ],
-        "piv": [
-          8.0,
-          9.25,
-          11.0
-        ],
-        "rot": [
-          22.5,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          2.0,
-          0.0,
-          4.0,
-          2.0,
-          5.0,
-          1.0,
-          6.0,
-          2.0,
-          0.0,
-          2.5,
-          2.0,
-          5.0,
-          0.0,
-          2.5,
-          2.0,
-          5.0,
-          0.0,
-          2.5,
-          2.0,
-          5.0,
-          0.0,
-          2.5,
-          2.0,
-          5.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          5.0,
-          9.25,
-          8.5
-        ],
-        "to": [
-          11.0,
-          13.25,
-          14.5
-        ],
-        "piv": [
-          8.0,
-          9.25,
-          11.0
-        ],
-        "rot": [
-          22.5,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          4.0,
-          0.0,
-          7.0,
-          3.0,
-          5.0,
-          1.0,
-          6.0,
-          2.0,
-          0.0,
-          5.0,
-          3.0,
-          7.0,
-          0.0,
-          5.0,
-          3.0,
-          7.0,
-          0.0,
-          5.0,
-          3.0,
-          7.0,
-          0.0,
-          5.0,
-          3.0,
-          7.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          5.0,
-          9.25,
-          8.5
-        ],
-        "to": [
-          11.0,
-          13.25,
-          14.5
-        ],
-        "piv": [
-          8.0,
-          9.25,
-          11.0
-        ],
-        "rot": [
-          22.5,
-          0.0,
-          0.0
-        ],
-        "mask": 60,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          3.0,
-          5.0,
-          6.0,
-          7.0,
-          3.0,
-          5.0,
-          6.0,
-          7.0,
-          3.0,
-          5.0,
-          6.0,
-          7.0,
-          3.0,
-          5.0,
-          6.0,
-          7.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          4.0,
-          7.25,
-          7.5
-        ],
-        "to": [
-          12.0,
-          9.25,
-          15.5
-        ],
-        "piv": [
-          8.0,
-          9.25,
-          11.0
-        ],
-        "rot": [
-          22.5,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          7.0,
-          0.0,
-          11.0,
-          4.0,
-          8.0,
-          1.0,
-          10.0,
-          3.0,
-          0.0,
-          7.0,
-          4.0,
-          8.0,
-          0.0,
-          7.0,
-          4.0,
-          8.0,
-          0.0,
-          7.0,
-          4.0,
-          8.0,
-          0.0,
-          7.0,
-          4.0,
-          8.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          5.0,
-          1.0,
-          8.0
-        ],
-        "to": [
-          11.0,
-          8.0,
-          14.0
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 61,
-        "uv": [
-          11.0,
-          1.0,
-          12.0,
-          1.5,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          7.5,
-          4.0,
-          10.5,
-          7.5,
-          10.5,
-          8.0,
-          7.5,
-          11.5,
-          11.0,
-          4.0,
-          14.0,
-          7.5,
-          14.0,
-          4.0,
-          11.0,
-          7.5
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          7.0,
-          7.0,
-          6.0
-        ],
-        "to": [
-          9.0,
-          9.0,
-          8.0
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          11.0,
-          1.0,
-          12.0,
-          1.5,
-          11.0,
-          1.5,
-          12.0,
-          2.0,
-          11.0,
-          1.0,
-          12.0,
-          2.0,
-          11.0,
-          1.0,
-          12.0,
-          2.0,
-          11.0,
-          1.0,
-          12.0,
-          2.0,
-          11.0,
-          1.0,
-          12.0,
-          2.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          3.75,
-          0.25,
-          10.0
-        ],
-        "to": [
-          5.75,
-          6.25,
-          12.0
-        ],
-        "piv": [
-          4.0,
-          6.0,
-          11.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          -22.5
-        ],
-        "mask": 62,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          3.0,
-          10.5,
-          3.5,
-          11.0,
-          4.0,
-          8.0,
-          3.0,
-          11.0,
-          4.0,
-          8.0,
-          3.0,
-          11.0,
-          3.0,
-          8.0,
-          4.0,
-          11.0,
-          3.0,
-          8.0,
-          4.0,
-          11.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          3.75,
-          0.25,
-          10.0
-        ],
-        "to": [
-          5.75,
-          6.25,
-          12.0
-        ],
-        "piv": [
-          4.0,
-          6.0,
-          11.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          -22.5
-        ],
-        "mask": 61,
-        "uv": [
-          2.5,
-          8.0,
-          3.0,
-          8.5,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          3.0,
-          8.0,
-          2.0,
-          11.0,
-          3.0,
-          8.0,
-          2.0,
-          11.0,
-          2.0,
-          8.0,
-          3.0,
-          11.0,
-          2.0,
-          8.0,
-          3.0,
-          11.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          2.0,
-          0.0,
-          1.0
-        ],
-        "to": [
-          4.0,
-          2.0,
-          13.0
-        ],
-        "piv": [
-          0.0,
-          -2.0,
-          3.0
-        ],
-        "rot": [
-          0.0,
-          22.5,
-          0.0
-        ],
-        "mask": 59,
-        "uv": [
-          0.0,
-          8.0,
-          1.0,
-          14.0,
-          0.0,
-          8.0,
-          1.0,
-          14.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          8.0,
-          1.0,
-          9.0,
-          1.0,
-          8.0,
-          0.0,
-          14.0,
-          0.0,
-          8.0,
-          1.0,
-          14.0
-        ],
-        "uvRot": [
-          180,
-          0,
-          0,
-          0,
-          90,
-          270
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          2.0,
-          0.0,
-          1.0
-        ],
-        "to": [
-          4.0,
-          2.0,
-          13.0
-        ],
-        "piv": [
-          0.0,
-          -2.0,
-          3.0
-        ],
-        "rot": [
-          0.0,
-          22.5,
-          0.0
-        ],
-        "mask": 55,
-        "uv": [
-          1.0,
-          8.0,
-          2.0,
-          14.0,
-          1.0,
-          8.0,
-          2.0,
-          14.0,
-          1.0,
-          13.5,
-          1.5,
-          14.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          2.0,
-          8.0,
-          1.0,
-          14.0,
-          2.0,
-          8.0,
-          1.0,
-          14.0
-        ],
-        "uvRot": [
-          180,
-          0,
-          180,
-          0,
-          90,
-          270
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          12.0,
-          0.0,
-          1.0
-        ],
-        "to": [
-          14.0,
-          2.0,
-          13.0
-        ],
-        "piv": [
-          16.0,
-          -2.0,
-          3.0
-        ],
-        "rot": [
-          0.0,
-          -22.5,
-          0.0
-        ],
-        "mask": 59,
-        "uv": [
-          1.0,
-          8.0,
-          0.0,
-          14.0,
-          1.0,
-          8.0,
-          0.0,
-          14.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          1.0,
-          8.0,
-          0.0,
-          9.0,
-          0.0,
-          14.0,
-          1.0,
-          8.0,
-          1.0,
-          14.0,
-          0.0,
-          8.0
-        ],
-        "uvRot": [
-          180,
-          0,
-          0,
-          0,
-          270,
-          90
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          12.0,
-          0.0,
-          1.0
-        ],
-        "to": [
-          14.0,
-          2.0,
-          13.0
-        ],
-        "piv": [
-          16.0,
-          -2.0,
-          3.0
-        ],
-        "rot": [
-          0.0,
-          -22.5,
-          0.0
-        ],
-        "mask": 55,
-        "uv": [
-          2.0,
-          8.0,
-          1.0,
-          14.0,
-          2.0,
-          8.0,
-          1.0,
-          14.0,
-          1.5,
-          13.5,
-          1.0,
-          14.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          2.0,
-          14.0,
-          1.0,
-          8.0,
-          2.0,
-          14.0,
-          1.0,
-          8.0
-        ],
-        "uvRot": [
-          180,
-          0,
-          180,
-          0,
-          270,
-          90
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          5.5,
-          0.0,
-          9.0
-        ],
-        "to": [
-          10.5,
-          8.0,
-          13.0
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          5.0,
-          11.0,
-          7.0,
-          13.0,
-          5.0,
-          11.0,
-          7.0,
-          13.0,
-          2.0,
-          11.0,
-          4.5,
-          15.0,
-          2.0,
-          11.0,
-          4.5,
-          15.0,
-          5.0,
-          11.0,
-          7.0,
-          15.0,
-          5.0,
-          11.0,
-          7.0,
-          15.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          10.25,
-          0.25,
-          10.0
-        ],
-        "to": [
-          12.25,
-          6.25,
-          12.0
-        ],
-        "piv": [
-          12.0,
-          6.0,
-          11.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          22.5
-        ],
-        "mask": 62,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          3.5,
-          10.5,
-          3.0,
-          11.0,
-          3.0,
-          8.0,
-          4.0,
-          11.0,
-          3.0,
-          8.0,
-          4.0,
-          11.0,
-          4.0,
-          8.0,
-          3.0,
-          11.0,
-          4.0,
-          8.0,
-          3.0,
-          11.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          10.25,
-          0.25,
-          10.0
-        ],
-        "to": [
-          12.25,
-          6.25,
-          12.0
-        ],
-        "piv": [
-          12.0,
-          6.0,
-          11.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          22.5
-        ],
-        "mask": 61,
-        "uv": [
-          3.0,
-          8.0,
-          2.5,
-          8.5,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          2.0,
-          8.0,
-          3.0,
-          11.0,
-          2.0,
-          8.0,
-          3.0,
-          11.0,
-          3.0,
-          8.0,
-          2.0,
-          11.0,
-          3.0,
-          8.0,
-          2.0,
-          11.0
         ],
         "uvRot": [
           0,
@@ -7533,409 +5946,6 @@
         "uvRot": [
           0,
           180,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      }
-    ]
-  },
-  {
-    "id": "small_nomad_basket",
-    "name": "small_nomad_basket",
-    "light": 0,
-    "seat": -1.0,
-    "slots": 0,
-    "dyeable": false,
-    "texList": [
-      "data:image/png;base64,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"
-    ],
-    "cubes": [
-      {
-        "from": [
-          4.5,
-          0.1,
-          4.5
-        ],
-        "to": [
-          11.5,
-          10.1,
-          11.5
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          12.0,
-          11.75,
-          13.75,
-          13.5,
-          13.75,
-          11.75,
-          15.5,
-          13.5,
-          12.0,
-          13.5,
-          13.75,
-          16.0,
-          12.0,
-          13.5,
-          13.75,
-          16.0,
-          12.0,
-          13.5,
-          13.75,
-          16.0,
-          12.0,
-          13.5,
-          13.75,
-          16.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          4.5,
-          0.1,
-          4.5
-        ],
-        "to": [
-          11.5,
-          10.1,
-          11.5
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 60,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          13.75,
-          13.5,
-          15.5,
-          16.0,
-          13.75,
-          13.5,
-          15.5,
-          16.0,
-          13.75,
-          13.5,
-          15.5,
-          16.0,
-          13.75,
-          13.5,
-          15.5,
-          16.0
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          11.5,
-          10.1,
-          4.5
-        ],
-        "to": [
-          11.5,
-          15.1,
-          11.5
-        ],
-        "piv": [
-          11.5,
-          10.1,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          -45.0
-        ],
-        "mask": 48,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          12.5,
-          0.0,
-          14.25,
-          1.25,
-          12.5,
-          0.0,
-          14.25,
-          1.25
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          4.5,
-          10.1,
-          4.5
-        ],
-        "to": [
-          4.5,
-          15.1,
-          11.5
-        ],
-        "piv": [
-          4.5,
-          10.1,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          45.0
-        ],
-        "mask": 48,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          12.5,
-          0.0,
-          14.25,
-          1.25,
-          12.5,
-          0.0,
-          14.25,
-          1.25
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          11.5,
-          10.1,
-          11.5
-        ],
-        "to": [
-          4.5,
-          0.1,
-          4.5
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 63,
-        "uv": [
-          12.0,
-          14.25,
-          10.25,
-          16.0,
-          13.75,
-          11.75,
-          12.0,
-          13.5,
-          12.0,
-          16.0,
-          13.75,
-          13.5,
-          12.0,
-          16.0,
-          13.75,
-          13.5,
-          12.0,
-          16.0,
-          13.75,
-          13.5,
-          12.0,
-          16.0,
-          13.75,
-          13.5
-        ],
-        "uvRot": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        "ft": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ]
-      },
-      {
-        "from": [
-          11.5,
-          10.1,
-          11.5
-        ],
-        "to": [
-          4.5,
-          0.1,
-          4.5
-        ],
-        "piv": [
-          8.0,
-          8.0,
-          8.0
-        ],
-        "rot": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "mask": 60,
-        "uv": [
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          13.75,
-          16.0,
-          15.5,
-          13.5,
-          13.75,
-          16.0,
-          15.5,
-          13.5,
-          13.75,
-          16.0,
-          15.5,
-          13.5,
-          13.75,
-          16.0,
-          15.5,
-          13.5
-        ],
-        "uvRot": [
-          0,
-          0,
           0,
           0,
           0,
@@ -12604,6 +10614,1087 @@
           11.0,
           3.0,
           12.0
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ancient_spellbook",
+    "name": "ancient_spellbook",
+    "light": 0,
+    "seat": -1.0,
+    "slots": 0,
+    "dyeable": true,
+    "dyeMode": "AUTO",
+    "texList": [
+      "data:image/png;base64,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"
+    ],
+    "cubes": [
+      {
+        "from": [
+          2.35,
+          0.2,
+          1.0
+        ],
+        "to": [
+          13.35,
+          4.2,
+          15.0
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 35,
+        "uv": [
+          5.75,
+          0.0,
+          8.5,
+          3.5,
+          5.75,
+          7.25,
+          8.5,
+          3.75,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          5.5,
+          3.5,
+          4.5,
+          0.0
+        ],
+        "uvRot": [
+          180,
+          180,
+          0,
+          0,
+          0,
+          90
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          13.35,
+          4.2,
+          15.0
+        ],
+        "to": [
+          2.35,
+          0.2,
+          1.0
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 19,
+        "uv": [
+          8.5,
+          0.0,
+          5.75,
+          3.5,
+          8.5,
+          0.0,
+          5.75,
+          3.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          5.5,
+          0.0,
+          4.5,
+          3.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "uvRot": [
+          180,
+          180,
+          0,
+          0,
+          90,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          3.35,
+          0.2,
+          2.0
+        ],
+        "to": [
+          13.35,
+          4.2,
+          14.0
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 28,
+        "uv": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          3.5,
+          2.5,
+          4.5,
+          2.5,
+          3.5,
+          0.0,
+          4.5,
+          5.75,
+          3.5,
+          2.75,
+          4.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "oriental_banner_blossom",
+    "name": "oriental_banner_blossom",
+    "light": 0,
+    "seat": -1.0,
+    "slots": 0,
+    "dyeable": true,
+    "dyeMode": "AUTO",
+    "texList": [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAD9klEQVR4AayWS0hVURSG9zHDHvawHFSDal6NGlYURQRR0AMyEKIoEIKiJzSIXjQQeqJgCEIROIgwBzkpK4pqUhREREON8EH5woyUjNP9Fv6n7XHfh9Kl/661/rXWXv/Zex9vRee3bYqv7dxiqK/cHhcC1dPrsny0TpZ0Qhd1fBt0nzv6DG0ZvxCont5kpTEHcQyvanwYAXy4sfQEU9Tw5m3U/2vYbb18322qbnLVrS8ibC5QSw+9WvHM5vW2iyebH9lg8YiAQwQ14mWLcMpmznBzFpbiunUbd8ebV5dHFmT5opYe0kc2rI1ZGOEMgguBHDXU0qMaE6CAwUtWrHEfvwybCOJF5aXOB5zzPrXPX0Us7FE5XWrpUZEJmDmrxIZA3qs9EV2+WocbhHaIHr8gznz8uFDfBKi4q380Bp2fXjtsZs145dISVz632K1aNiMC2iH1yEaZD/WKC7WJAIbQtLis2M7/2LkaQsOi+dPMVhy5Ht+8dNQEGTH2pcEZDRE+GEslJsSRTAQQCC+fNUXsQvfAHwf2Hr1hOwIngaqVbX3XE+M/ed+LmQCJSydMwILSEtczOGo5th4QsAsM5F7s2V3hEAZPLT34gMV1ObHE8IAnB/g+TwxMAA5gYcDQutuNjieG5+JheTsAfhoakuaJQ4PhQSKgu2eI2MAQLhyBhvP04vxaagQdg2KshmcTaALmTi+m1rGwhiDCyMwXu5Ex9o8aHPXgAwax/fiAgQAfYdnuhgmgSH9suOkSwStHjr8LCAKqg09DA+EZiCh8hAH8NBIBJBjMuXMJeS155eDhiAW4EBjI05LTQESJg09jnACSnDU3Hj8ELmmIZxC8BuMDdgKbDYmAwwcq7YdIl45BQOfPK0nMQroH+AJPLxHisAgC+CEkAtJJBHH2GsYx4IN0rQYjIp3LFycCzl2pd0AXj0aGXjpdhZsTbHOuc87VnAhQ0aH9+0xIWgx5xDTcuYs7DmwxGEcWGIwToEVkfTFar9BdUX0+mwhgKH8DeEq2kxjoidkRkG/ByeYTAQzliXkNEaG3gSdGiBZGhH9PxE/VmoDB36PuR++/3wJEMEgi2BkGSEjF9l2OHjigt0AWrlCYABUj4sHj9hjgHz9zzX6C2QXtio5EPQzV64clBsrns4mAzq9dwVrEIKSi8pTlEXOj+qT5fDEUyxFiiXkt8cXhZ0Mi4HvzWfeh5qBru1UVxEjLBbdj3pDbOGvAEFpQA3VUsuJDPSagb2jEXWx5GgH+/97e/9NhfYijBtDjL8gwIM4f6vPKy5oABf/T5hrqzzEBy8tm+1xB/lR6QgubALbaT4YWT3PpHr9/Mr4JSDeEFg9x6b5QnI/7CwAA//8MaBHVAAAABklEQVQDAAWDpV9KazpMAAAAAElFTkSuQmCC"
+    ],
+    "cubes": [
+      {
+        "from": [
+          1.0,
+          0.0,
+          14.5
+        ],
+        "to": [
+          15.0,
+          25.0,
+          15.5
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 12,
+        "uv": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          7.5,
+          2.5,
+          14.5,
+          15.0,
+          7.5,
+          2.5,
+          14.5,
+          15.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          1.0,
+          0.0,
+          14.5
+        ],
+        "to": [
+          15.0,
+          25.0,
+          15.5
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 62,
+        "uv": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.5,
+          13.0,
+          7.5,
+          13.5,
+          0.5,
+          1.0,
+          7.5,
+          13.5,
+          0.5,
+          1.0,
+          7.5,
+          13.5,
+          7.0,
+          1.0,
+          7.5,
+          13.5,
+          7.0,
+          1.0,
+          7.5,
+          13.5
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          0.0,
+          25.0,
+          14.0
+        ],
+        "to": [
+          16.0,
+          27.0,
+          16.0
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 63,
+        "uv": [
+          0.0,
+          0.0,
+          8.0,
+          0.5,
+          0.0,
+          0.5,
+          8.0,
+          1.0,
+          0.0,
+          0.0,
+          8.0,
+          1.0,
+          0.0,
+          0.0,
+          8.0,
+          1.0,
+          0.0,
+          0.0,
+          0.5,
+          1.0,
+          0.0,
+          0.0,
+          0.5,
+          1.0
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          1.0,
+          27.0,
+          15.0
+        ],
+        "to": [
+          15.0,
+          31.0,
+          15.0
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 12,
+        "uv": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          8.0,
+          0.0,
+          15.0,
+          2.0,
+          8.0,
+          0.0,
+          15.0,
+          2.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          1.0,
+          -4.0,
+          14.5
+        ],
+        "to": [
+          15.0,
+          0.0,
+          14.5
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 12,
+        "uv": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.5,
+          13.5,
+          7.5,
+          15.5,
+          0.5,
+          13.5,
+          7.5,
+          15.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ornament_snowman",
+    "name": "ornament_snowman",
+    "light": 0,
+    "seat": -1.0,
+    "slots": 0,
+    "dyeable": false,
+    "texList": [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACFUlEQVR4AeyVOUgDURCGZ18hCIIXFh6IEjwKESvxKtRCFAUrsVaw0cJOECwtxM7C1sJWOxWtTOMZLERTGCVExKOJVyXYxP2HzPJIHtk1lyBZ8u/MfjNv5u3btxvlX+iMdfUMG0XxQ+LDE9MxSK7j4YyMauv44gJltTWki6F9QjPb0PvrG0Wugiz4YBKDn66UDPx4eiZd4NJAGoKJhCFn9zAUSzzAJDeVVcHLYicuK+AA25FGtpv0k9jYYIuVeIAlDTAAZwXQXOLiixVusl5yTOOEqYHVgCUXf2GdFTA1x54wcZ15ydHzE32eAJ4lCukCQ3J5ZQWMUalixgEGyBMAR0NdYGcnB/x4TI2ESQ7y0xFPIBQKWCahoDRAw8b2NoLg6zH46Yon4DYYk4AOtjYsCD7kNs5LXOGD8RsdTfbFvBT2mqN8TQ20vDRPowPNLPhgkDD4opbGT6+1PeWpkvVNOj3ep+hiOws+WPjuPqkAWChSmsQzAWrH10Q3j98Unbug86Ft6u4dIbCH8AtzxNCgta6IwLK+AiiOO5uaHOdHsbS8BsQCF+35b5lVrVzzq8kXWTg5bwEaQ1Jzdqbfwh+KLjCJZ8uqel81yQaTTVdvs2w1cKvjrIBbYq7iPAFsMDTAhoPg50s8gXw31W9O4dWSnS4WTE/Kpa+ws/WdDh8sl0312vwIdJBvvzCBwgoUVuD/r4Dbd+UHAAD//+hV4YIAAAAGSURBVAMAcwk7UJfg4V8AAAAASUVORK5CYII="
+    ],
+    "cubes": [
+      {
+        "from": [
+          5.0,
+          0.0,
+          5.0
+        ],
+        "to": [
+          11.0,
+          5.0,
+          11.0
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 62,
+        "uv": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          8.0,
+          3.0,
+          11.0,
+          0.0,
+          5.5,
+          3.0,
+          8.0,
+          3.0,
+          5.5,
+          6.0,
+          8.0,
+          3.0,
+          5.5,
+          6.0,
+          8.0,
+          3.0,
+          5.5,
+          6.0,
+          8.0
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          3.0,
+          5.0,
+          3.0
+        ],
+        "to": [
+          13.0,
+          5.0,
+          13.0
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 3,
+        "uv": [
+          3.5,
+          0.0,
+          8.5,
+          5.0,
+          3.5,
+          0.0,
+          8.5,
+          5.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          5.0,
+          5.0,
+          5.0
+        ],
+        "to": [
+          11.0,
+          8.0,
+          11.0
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 61,
+        "uv": [
+          0.5,
+          0.0,
+          3.5,
+          3.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.5,
+          3.0,
+          3.5,
+          4.5,
+          0.5,
+          3.0,
+          3.5,
+          4.5,
+          0.5,
+          3.0,
+          3.5,
+          4.5,
+          0.5,
+          3.0,
+          3.5,
+          4.5
+        ],
+        "uvRot": [
+          180,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          4.8,
+          5.05,
+          4.8
+        ],
+        "to": [
+          11.2,
+          8.45,
+          11.2
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 60,
+        "uv": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          8.5,
+          0.0,
+          11.5,
+          1.5,
+          8.5,
+          0.0,
+          11.5,
+          1.5,
+          8.5,
+          0.0,
+          11.5,
+          1.5,
+          8.5,
+          0.0,
+          11.5,
+          1.5
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          4.8,
+          5.05,
+          4.8
+        ],
+        "to": [
+          11.2,
+          8.45,
+          11.2
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 60,
+        "uv": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          8.5,
+          0.0,
+          11.5,
+          1.5,
+          8.5,
+          0.0,
+          11.5,
+          1.5,
+          8.5,
+          0.0,
+          11.5,
+          1.5,
+          8.5,
+          0.0,
+          11.5,
+          1.5
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          11.2,
+          8.45,
+          11.2
+        ],
+        "to": [
+          4.8,
+          5.05,
+          4.8
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 60,
+        "uv": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          8.5,
+          1.5,
+          11.5,
+          0.0,
+          8.5,
+          1.5,
+          11.5,
+          0.0,
+          8.5,
+          1.5,
+          11.5,
+          0.0,
+          8.5,
+          1.5,
+          11.5,
+          0.0
+        ],
+        "uvRot": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          7.0,
+          2.0,
+          1.0
+        ],
+        "to": [
+          9.0,
+          3.0,
+          5.0
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 63,
+        "uv": [
+          6.0,
+          5.5,
+          6.5,
+          7.5,
+          6.0,
+          5.5,
+          6.5,
+          7.5,
+          6.0,
+          7.0,
+          6.5,
+          7.5,
+          6.0,
+          5.5,
+          6.5,
+          6.0,
+          6.0,
+          5.5,
+          6.5,
+          7.5,
+          6.0,
+          7.5,
+          6.5,
+          5.5
+        ],
+        "uvRot": [
+          180,
+          0,
+          0,
+          0,
+          90,
+          90
+        ],
+        "ft": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": [
+          7.5,
+          8.0,
+          8.0
+        ],
+        "to": [
+          8.5,
+          13.0,
+          8.0
+        ],
+        "piv": [
+          8.0,
+          8.0,
+          8.0
+        ],
+        "rot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mask": 12,
+        "uv": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.5,
+          2.5,
+          0.0,
+          0.0,
+          0.5,
+          2.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
         ],
         "uvRot": [
           0,
