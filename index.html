@@ -3,15 +3,18 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Оценка 3D-моделей</title>
-<link rel="stylesheet" href="style.css?v=1798120601">
+<link rel="stylesheet" href="style.css?v=1798120879">
 </head>
 <body style="background:#12151e;color:#e2e8f0">
 <div class="topbar">
   <div><b id="modTitle">Загрузка...</b><div class="sub" id="stats">Подготовка карточек...</div></div>
-  <button class="btn-back" onclick="goBack()" title="Вернуть предыдущую карточку">↩ Назад</button>
+  <div style="display:flex;gap:6px">
+    <button class="btn-back" onclick="goBack()" title="Вернуть предыдущую карточку">↩ Назад</button>
+    <button class="btn-back" style="background:#1e3a8a;border-color:#3b82f6" onclick="finishNow()">🏁 Завершить</button>
+  </div>
   <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
 </div>
 <div class="deck" id="deck"></div>
-<script src="app.js?v=1798120601"></script>
+<script src="app.js?v=1798120879"></script>
 </body>
 </html>

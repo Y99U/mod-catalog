@@ -27,4 +27,4 @@ button{cursor:pointer;font-weight:700;touch-action:manipulation;transition:.15s}
 .rep-preview{background:#0f121a;border:1px solid var(--brd);border-radius:10px;padding:10px;text-align:left;font-size:12px;max-height:220px;overflow:auto;white-space:pre-wrap;color:#cbd5e1}
 @media(max-width:480px){.canvas-wrap{height:300px}.title{font-size:18px}}
 
-body{padding-bottom:92px}
+body{padding-bottom:108px}

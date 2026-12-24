@@ -182,33 +182,34 @@ async function autoSubmitReport(){
   try{await navigator.clipboard.writeText(rep);}catch(e){}
   const stEl=document.getElementById('sendStatus');
   const tok=decodeKey(DATA.k);
-  if(DATA.repo&&tok){
-    if(stEl)stEl.textContent='⏳ Сохраняю ответ в репозиторий GitHub...';
-    try{
-      const fname='responses/otvet_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.md';
-      const r=await fetch('https://api.github.com/repos/'+DATA.repo+'/contents/'+fname,{
-        method:'PUT',
-        headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
-        body:JSON.stringify({message:'Новый ответ из каталога',content:utf8ToB64(rep)})
-      });
-      if(r.ok){if(stEl)stEl.textContent='✅ Ответ сохранён в GitHub ('+fname+')!';return;}
-    }catch(e){}
-  }
-  if(stEl)stEl.textContent='✅ Отчёт готов и скопирован в буфер!';
+  if(!tok){if(stEl)stEl.textContent='⚠ Токен не указан — отчёт скопирован в буфер!';return;}
+  if(stEl)stEl.textContent='⏳ Сохраняю ответ в GitHub...';
+  try{
+    const fname='responses/otvet_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.md';
+    const r=await fetch('https://api.github.com/repos/'+DATA.repo+'/contents/'+fname,{
+      method:'PUT',
+      headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
+      body:JSON.stringify({message:'Новый ответ из каталога',content:utf8ToB64(rep)})
+    });
+    if(r.ok){if(stEl)stEl.textContent='✅ Ответ сохранён в GitHub ('+fname+')!';return;}
+    const err=await r.json().catch(()=>({}));
+    if(stEl)stEl.textContent='❌ Ошибка GitHub ('+r.status+'): '+(err.message||'проверьте токен');
+  }catch(e){if(stEl)stEl.textContent='❌ Ошибка сети: '+e;}
+}
+function finishNow(){
+  const deck=document.getElementById('deck'), rep=buildReport();
+  deck.innerHTML='<div class="done-box"><h2>🏁 Просмотр завершён!</h2><div id="sendStatus" style="color:#4ade80;font-weight:700">⏳ Сохраняю ответ...</div>'
+    +'<div class="rep-preview">'+rep.replace(/</g,'&lt;')+'</div>'
+    +'<button class="btn-ok" onclick="autoSubmitReport()">📤 Отправить ещё раз</button>'
+    +'<button class="btn-back" onclick="renderCard()">↩ Вернуться к карточкам</button>'
+    +'<button class="btn-back" onclick="resetAll()">🔄 Сбросить всё</button></div>';
+  autoSubmitReport();
 }
 function renderCard(){
   const deck=document.getElementById('deck');
   updateProgress();
   const next=DATA.items.find(it=>!STATE[it.id]||!STATE[it.id].st);
-  if(!next){
-    const rep=buildReport();
-    deck.innerHTML='<div class="done-box"><h2>🎉 Всё просмотрено!</h2><div id="sendStatus" style="color:#4ade80;font-weight:700">⏳ Сохраняю ответ...</div>'
-      +'<div class="rep-preview">'+rep.replace(/</g,'&lt;')+'</div>'
-      +'<button class="btn-ok" onclick="autoSubmitReport()">📤 Отправить ещё раз</button>'
-      +'<button class="btn-back" onclick="resetAll()">🔄 Пройти заново</button></div>';
-    autoSubmitReport();
-    return;
-  }
+  if(!next){finishNow();return;}
   const badges=[];
   if(next.seat>=0)badges.push('🪑 Сидушка');
   if(next.slots>0)badges.push('📦 Шкаф ('+next.slots+' сл.)');
