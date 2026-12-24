@@ -64,6 +64,44 @@ function recolorDataUrl(src,dyeKey,mode){
   });
 }
 
+const WOOD_INFO={
+  oak:{ru:'Дуб',hex:'#B8945F',h:0.095,s:0.48,v:1.00},
+  spruce:{ru:'Ель',hex:'#7A5A34',h:0.088,s:0.56,v:0.72},
+  birch:{ru:'Берёза',hex:'#D7CB8D',h:0.135,s:0.34,v:1.16},
+  dark_oak:{ru:'Тёмный дуб',hex:'#492F17',h:0.075,s:0.65,v:0.48},
+  acacia:{ru:'Акация',hex:'#BA683B',h:0.058,s:0.68,v:0.96},
+  jungle:{ru:'Тропическое',hex:'#B88764',h:0.068,s:0.46,v:0.96},
+  mangrove:{ru:'Мангровое',hex:'#773636',h:0.005,s:0.58,v:0.72},
+  cherry:{ru:'Вишня',hex:'#E5B3AC',h:0.975,s:0.26,v:1.15},
+  bamboo:{ru:'Бамбук',hex:'#D4BE54',h:0.138,s:0.60,v:1.10},
+  crimson:{ru:'Багровое',hex:'#7B3956',h:0.920,s:0.54,v:0.72},
+  warped:{ru:'Искажённое',hex:'#2B6863',h:0.485,s:0.58,v:0.68}
+};
+const DYE_RU={white:'Белый',light_gray:'Светло-серый',gray:'Серый',black:'Чёрный',brown:'Коричневый',red:'Красный',orange:'Оранжевый',yellow:'Жёлтый',lime:'Лаймовый',green:'Зелёный',cyan:'Бирюзовый',light_blue:'Голубой',blue:'Синий',purple:'Фиолетовый',magenta:'Пурпурный',pink:'Розовый'};
+function recolorWoodUrl(src,woodKey){
+  return new Promise(res=>{
+    const w=WOOD_INFO[woodKey];if(!w||!src||woodKey==='oak'){res(src);return;}
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+      const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+      const id=ctx.getImageData(0,0,c.width,c.height),d=id.data;
+      for(let i=0;i<d.length;i+=4){
+        if(d[i+3]===0)continue;
+        const[h,s,v]=rgbToHsb(d[i],d[i+1],d[i+2]);
+        if(s>=0.14&&(h<=0.165||h>=0.94)&&v>=0.08&&v<=0.94){
+          const nh=(w.h+(h-0.085)*0.25+1)%1;
+          const ns=Math.max(0.10,Math.min(1,s*0.42+w.s*0.58));
+          const nv=Math.max(0.06,Math.min(0.98,v*w.v));
+          const[nr,ng,nb]=hsbToRgb(nh,ns,nv);d[i]=nr;d[i+1]=ng;d[i+2]=nb;
+        }
+      }
+      ctx.putImageData(id,0,0);res(c.toDataURL());
+    };
+    img.src=src;
+  });
+}
+
 const imgCache={}, activeViewers=new Map();
 const FACES=[
   {idx:0,v:[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],sh:1.0},
@@ -73,14 +111,17 @@ const FACES=[
   {idx:4,v:[[0,1,1],[0,1,0],[0,0,0],[0,0,1]],sh:0.78},
   {idx:5,v:[[1,1,0],[1,1,1],[1,0,1],[1,0,0]],sh:0.88}
 ];
-async function getImgs(item,dyeKey){
+async function getImgs(item,dyeKey,woodKey){
   const list=(item.texList&&item.texList.length)?item.texList:(item.tex?[item.tex]:[]);
   const out=[];
   for(let i=0;i<list.length;i++){
-    const key=item.id+'_'+i+'_'+(dyeKey||'base');
+    const key=item.id+'_'+i+'_'+(woodKey||'oak')+'_'+(dyeKey||'base');
     if(imgCache[key]){out.push(imgCache[key]);continue;}
     let url=list[i];
-    if(dyeKey&&i===0)url=(item.customDyes&&item.customDyes[dyeKey])||await recolorDataUrl(url,dyeKey,item.dyeMode||'AUTO');
+    if(i===0){
+      if(woodKey&&woodKey!=='oak')url=await recolorWoodUrl(url,woodKey);
+      if(dyeKey&&dyeKey!=='white')url=((!woodKey||woodKey==='oak')&&item.customDyes&&item.customDyes[dyeKey])||await recolorDataUrl(url,dyeKey,item.dyeMode||'AUTO');
+    }
     const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=url;});
     imgCache[key]=im;out.push(im);
   }
@@ -125,6 +166,7 @@ function buildBatches(cubes){
   return{batches,span};
 }
 async function attach3D(wrap,item){
+  activeViewers.forEach((v,k)=>{if(!k.isConnected){if(v.dispose)v.dispose();activeViewers.delete(k);}});
   wrap.querySelectorAll('canvas').forEach(c=>c.remove());
   const cvs=document.createElement('canvas');cvs.width=wrap.clientWidth||340;cvs.height=wrap.clientHeight||320;wrap.appendChild(cvs);
   const gl=cvs.getContext('webgl',{alpha:true,antialias:true});if(!gl)return;
@@ -138,9 +180,9 @@ async function attach3D(wrap,item){
   gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aUv);gl.enableVertexAttribArray(aSh);
   const uRot=gl.getUniformLocation(pr,'uRot'),uScale=gl.getUniformLocation(pr,'uScale'),uSpan=gl.getUniformLocation(pr,'uSpan'),uHas=gl.getUniformLocation(pr,'uHas'),uAnim=gl.getUniformLocation(pr,'uAnim');
   let glTexs=[];
-  const loadTexs=async dk=>{
+  const loadTexs=async(dk,wk)=>{
     glTexs.forEach(t=>gl.deleteTexture(t.tex));
-    const imgs=await getImgs(item,dk);
+    const imgs=await getImgs(item,dk,wk);
     glTexs=imgs.map(im=>{
       const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
@@ -150,10 +192,11 @@ async function attach3D(wrap,item){
       return{tex:t,frames,has:!!(im&&im.width)};
     });
   };
-  await loadTexs(wrap.dataset.dye||null);
+  await loadTexs(wrap.dataset.dye||null,wrap.dataset.wood||null);
   let yaw=-0.65,pitch=0.42,zoom=1.0,drag=false,lx=0,ly=0,frameTick=0,animTimer=null;
+  const dispose=()=>{if(animTimer)clearInterval(animTimer);glTexs.forEach(t=>gl.deleteTexture(t.tex));gpuBatches.forEach(b=>gl.deleteBuffer(b.vb));const ext=gl.getExtension('WEBGL_lose_context');if(ext)ext.loseContext();};
   const draw=()=>{
-    if(!cvs.isConnected){if(animTimer)clearInterval(animTimer);return;}
+    if(!cvs.isConnected){dispose();return;}
     gl.viewport(0,0,cvs.width,cvs.height);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const asp=cvs.width/Math.max(1,cvs.height),s=(1.25*zoom)/geo.span;
     gl.uniform2f(uRot,yaw,pitch);gl.uniform2f(uScale,s/asp,s);gl.uniform1f(uSpan,geo.span);
@@ -173,13 +216,14 @@ async function attach3D(wrap,item){
   cvs.ontouchmove=e=>{if(e.touches[0]){e.preventDefault();move(e.touches[0].clientX,e.touches[0].clientY);}};
   cvs.ontouchend=()=>drag=false;
   cvs.onwheel=e=>{e.preventDefault();zoom=Math.max(0.4,Math.min(3.0,zoom-e.deltaY*0.001));draw();};
-  activeViewers.set(wrap,{setDye:async k=>{wrap.dataset.dye=k;await loadTexs(k);draw();}});
+  activeViewers.set(wrap,{dispose,setStyle:async(dk,wk)=>{wrap.dataset.dye=dk||'';wrap.dataset.wood=wk||'';await loadTexs(dk,wk);draw();}});
   draw();
 }
 
 let DATA={modName:'',repo:'Y99U/mod-catalog',k:'',items:[]};
 let STATE=JSON.parse(localStorage.getItem('mod_cat_v1')||'{}');
 let HISTORY=JSON.parse(localStorage.getItem('mod_cat_hist')||'[]');
+let curDye='',curWood='';
 function saveState(){
   localStorage.setItem('mod_cat_v1',JSON.stringify(STATE));
   localStorage.setItem('mod_cat_hist',JSON.stringify(HISTORY));
@@ -192,59 +236,46 @@ function updateProgress(){
 }
 function vote(id,st){
   if(window.triggerCatPurr)window.triggerCatPurr(st==='keep');
-  STATE[id]={st};HISTORY=HISTORY.filter(x=>x!==id);HISTORY.push(id);saveState();renderCard();
+  STATE[id]={st,dye:curDye,wood:curWood};HISTORY=HISTORY.filter(x=>x!==id);HISTORY.push(id);saveState();renderCard();
 }
 function goBack(){
   let last=HISTORY.pop();
-  if(!last){
-    const voted=DATA.items.filter(i=>STATE[i.id]&&STATE[i.id].st);
-    if(voted.length)last=voted[voted.length-1].id;
-  }
+  if(!last){const voted=DATA.items.filter(i=>STATE[i.id]&&STATE[i.id].st);if(voted.length)last=voted[voted.length-1].id;}
   if(!last)return;
   delete STATE[last];saveState();renderCard();
 }
-function resetAll(){
-  if(!confirm('Сбросить все ответы и начать заново?'))return;
-  STATE={};HISTORY=[];saveState();renderCard();
-}
+function resetAll(){if(!confirm('Сбросить все ответы и начать заново?'))return;STATE={};HISTORY=[];saveState();renderCard();}
 function buildReport(){
   const drop=[],keep=[];
-  DATA.items.forEach(i=>{const s=STATE[i.id];if(!s||!s.st)return;const line='- '+i.name+' ('+i.id+')';if(s.st==='drop')drop.push(line);else if(s.st==='keep')keep.push(line);});
+  DATA.items.forEach(i=>{
+    const s=STATE[i.id];if(!s||!s.st)return;
+    const tags=[];
+    if(s.wood&&WOOD_INFO[s.wood])tags.push('дерево: '+WOOD_INFO[s.wood].ru);
+    if(s.dye&&DYE_RU[s.dye])tags.push('цвет: '+DYE_RU[s.dye]);
+    const line='- '+i.name+' ('+i.id+')'+(tags.length?' ['+tags.join(', ')+']':'');
+    if(s.st==='drop')drop.push(line);else if(s.st==='keep')keep.push(line);
+  });
   return '# Выбор моделей ('+new Date().toLocaleString('ru-RU')+')\n\n### ❌ Убрать ('+drop.length+'):\n'+(drop.join('\n')||'нет')+'\n\n### ✅ Оставить ('+keep.length+'):\n'+(keep.join('\n')||'нет');
 }
 function utf8ToB64(str){return btoa(unescape(encodeURIComponent(str)));}
 function decodeKey(s){
   if(!s)return '';
-  try{
-    const bin=atob(s.split('').reverse().join(''));
-    let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^0x5A);
-    return out;
-  }catch(e){return '';}
+  try{const bin=atob(s.split('').reverse().join(''));let out='';for(let i=0;i<bin.length;i++)out+=String.fromCharCode(bin.charCodeAt(i)^0x5A);return out;}catch(e){return '';}
 }
 async function autoSubmitReport(){
   const rep=buildReport();
   try{await navigator.clipboard.writeText(rep);}catch(e){}
-  const stEl=document.getElementById('sendStatus');
-  const tok=decodeKey(DATA.k);
-  const slug=(DATA.repo||'Y99U/mod-catalog').replace(/^\/+|\/+$/g,'');
+  const stEl=document.getElementById('sendStatus'),tok=decodeKey(DATA.k),slug=(DATA.repo||'Y99U/mod-catalog').replace(/^\/+|\/+$/g,'');
   if(slug&&tok){
     if(stEl)stEl.textContent='⏳ Сохраняю ответ в GitHub...';
     try{
       const fname='responses/otvet_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.md';
-      const apiUrl='https://api.github.com/repos/'+slug+'/contents/'+fname;
-      const r=await fetch(apiUrl,{
-        method:'PUT',
-        headers:{'Authorization':'token '+tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+      const r=await fetch('https://api.github.com/repos/'+slug+'/contents/'+fname,{
+        method:'PUT',headers:{'Authorization':'token '+tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
         body:JSON.stringify({message:'Новый ответ из каталога',content:utf8ToB64(rep)})
       });
       if(r.ok){if(stEl)stEl.textContent='✅ Ответ сохранён в GitHub ('+fname+')!';return;}
-      const err=await r.json().catch(()=>({}));
-      if(stEl)stEl.textContent='⚠ GitHub ответил '+r.status+': '+(err.message||'отчёт скопирован в буфер!');
-      return;
-    }catch(e){
-      if(stEl)stEl.textContent='✅ Отчёт готов и скопирован в буфер! (Вставьте его в чат)';
-      return;
-    }
+    }catch(e){}
   }
   if(stEl)stEl.textContent='✅ Отчёт готов и скопирован в буфер!';
 }
@@ -258,26 +289,35 @@ function finishNow(){
   autoSubmitReport();
 }
 function renderCard(){
-  const deck=document.getElementById('deck');
-  updateProgress();
+  const deck=document.getElementById('deck');updateProgress();
   const next=DATA.items.find(it=>!STATE[it.id]||!STATE[it.id].st);
   if(!next){finishNow();return;}
+  curDye='';curWood='';
   const badges=[];
   if(next.seat>=0)badges.push('🪑 Сидушка');
   if(next.slots>0)badges.push('📦 Шкаф ('+next.slots+' сл.)');
   if(next.light>0)badges.push('💡 Свет '+next.light);
-  if(next.dyeable)badges.push('🎨 Красится');
+  if(next.woodable||next.dyeable)badges.push('✦ Shift+ПКМ стиль');
   deck.innerHTML='<div class="card"><div class="canvas-wrap"><div class="badges">'+badges.map(b=>'<span class="badge">'+b+'</span>').join('')+'</div><div class="zoom-hint">Крутите пальцем / колёсиком</div></div>'
     +'<div class="body"><div class="title">'+next.name+'</div>'
-    +'<div class="dyes"></div>'
+    +'<div id="woodLbl" class="sub" style="display:none"></div><div class="dyes" id="woodsBox" style="display:none"></div>'
+    +'<div id="dyeLbl" class="sub" style="display:none"></div><div class="dyes" id="dyesBox" style="display:none"></div>'
     +'<div class="swipe-btns"><button class="btn-no" id="btnNo">✖ Убрать</button><button class="btn-ok" id="btnOk">✔ Оставить</button></div></div></div>';
-  const wrap=deck.querySelector('.canvas-wrap');
-  attach3D(wrap,next);
+  const wrap=deck.querySelector('.canvas-wrap');attach3D(wrap,next);
+  const sync=()=>{const v=activeViewers.get(wrap);if(v)v.setStyle(curDye,curWood);};
+  if(next.woodable){
+    const wb=document.getElementById('woodsBox'),wl=document.getElementById('woodLbl');wb.style.display='flex';wl.style.display='block';wl.textContent='🪵 Порода: Дуб';
+    Object.entries(WOOD_INFO).forEach(([k,info])=>{
+      const dot=document.createElement('div');dot.className='dye'+(k==='oak'?' act':'');dot.style.background=info.hex;dot.title=info.ru;
+      dot.onclick=()=>{wb.querySelectorAll('.dye').forEach(x=>x.classList.remove('act'));dot.classList.add('act');curWood=k;wl.textContent='🪵 Порода: '+info.ru;sync();};
+      wb.appendChild(dot);
+    });
+  }
   if(next.dyeable){
-    const db=deck.querySelector('.dyes');
+    const db=document.getElementById('dyesBox'),dl=document.getElementById('dyeLbl');db.style.display='flex';dl.style.display='block';dl.textContent='🎨 Обивка: Белый';
     Object.entries(DYE_COLS).forEach(([k,hex])=>{
-      const dot=document.createElement('div');dot.className='dye';dot.style.background=hex;dot.title=k;
-      dot.onclick=()=>{db.querySelectorAll('.dye').forEach(x=>x.classList.remove('act'));dot.classList.add('act');const v=activeViewers.get(wrap);if(v)v.setDye(k);};
+      const dot=document.createElement('div');dot.className='dye'+(k==='white'?' act':'');dot.style.background=hex;dot.title=DYE_RU[k]||k;
+      dot.onclick=()=>{db.querySelectorAll('.dye').forEach(x=>x.classList.remove('act'));dot.classList.add('act');curDye=k;dl.textContent='🎨 Обивка: '+(DYE_RU[k]||k);sync();};
       db.appendChild(dot);
     });
   }
@@ -289,11 +329,7 @@ async function boot(){
     const idx=await(await fetch('data/index.json?v='+Date.now())).json();
     DATA.modName=idx.modName;DATA.repo=idx.repo||'Y99U/mod-catalog';DATA.k=idx.k||'';
     document.getElementById('modTitle').textContent=idx.modName;
-    for(const url of idx.chunks){
-      const part=await(await fetch(url+'?v='+Date.now())).json();
-      DATA.items.push(...part);
-      if(DATA.items.length===part.length)renderCard();
-    }
+    for(const url of idx.chunks){const part=await(await fetch(url+'?v='+Date.now())).json();DATA.items.push(...part);if(DATA.items.length===part.length)renderCard();}
     renderCard();
   }catch(err){document.getElementById('modTitle').textContent='Ошибка: '+err;}
 }
