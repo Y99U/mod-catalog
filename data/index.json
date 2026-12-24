@@ -1,6 +1,7 @@
 {
   "modName": "Реликварий",
   "repo": "/Y99U/mod-catalog",
+  "token": "",
   "total": 124,
   "chunks": [
     "data/chunk_0.json",
