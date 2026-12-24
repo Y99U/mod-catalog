@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Каталог 3D-моделей мода</title>
+<script src="https://jsdelivr.net/build/three.min.js"></script>
+<script src="https://jsdelivr.net/examples/js/controls/OrbitControls.js"></script>
+<style>
+:root{--bg:#12151e;--card:#1b202e;--brd:#2d3548;--txt:#e2e8f0;--acc:#38bdf8;--ok:#22c55e;--no:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+body{background:var(--bg);color:var(--txt);padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);padding:14px 18px;border-radius:12px;border:1px solid var(--brd);margin-bottom:16px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input,button{background:#0f121a;color:var(--txt);border:1px solid var(--brd);padding:8px 12px;border-radius:8px;font-size:14px}
+button{cursor:pointer;font-weight:600;transition:.15s} button:hover{border-color:var(--acc)}
+.btn-send{background:#2563eb;border-color:#3b82f6;color:#fff} .btn-copy{background:#1e293b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);border:2px solid var(--brd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.card.keep{border-color:var(--ok)} .card.drop{border-color:var(--no);opacity:.78}
+.canvas-wrap{width:100%;height:240px;background:#161922;position:relative;cursor:grab}
+.badges{position:absolute;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
+.badge{background:rgba(15,23,42,.85);padding:3px 8px;border-radius:6px;font-size:11px;border:1px solid #334155}
+.body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.title{font-size:16px;font-weight:700} .sub{font-size:12px;color:#94a3b8}
+.dyes{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.dye{width:20px;height:20px;border-radius:4px;border:2px solid #0f172a;cursor:pointer} .dye.act{border-color:#fff;transform:scale(1.15)}
+.actions{display:flex;gap:8px;margin-top:auto}
+.btn-ok{flex:1;background:#14532d;border-color:#22c55e} .btn-ok.act{background:#22c55e;color:#052e16}
+.btn-no{flex:1;background:#7f1d1d;border-color:#ef4444} .btn-no.act{background:#ef4444;color:#fff}
+.note{width:100%;font-size:12px;padding:6px 8px}
+</style>
+</head>
+<body>
+<header>
+  <div><h2 id="modTitle">Загрузка каталога...</h2><div class="sub" id="stats">Покрутите модель мышкой • Колесо — зум</div></div>
+  <div class="filters">
+    <select id="folderFilter"><option value="">Все папки</option></select>
+    <select id="statusFilter"><option value="all">Все модели</option><option value="todo">Не оценено</option><option value="keep">✅ Оставить</option><option value="drop">❌ Убрать</option></select>
+    <input id="searchBox" placeholder="Поиск по названию...">
+    <button class="btn-copy" onclick="copyReport()">📋 Скопировать отчёт</button>
+    <button class="btn-send" id="sendBtn" onclick="sendChoice()">📤 Отправить выбор</button>
+  </div>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+const DYE_COLS={white:'#F9FFFE',light_gray:'#9D9D97',gray:'#474F52',black:'#28282E',brown:'#96623C',red:'#D9433B',orange:'#F98A28',yellow:'#FEE04D',lime:'#8CD428',green:'#6B9422',cyan:'#22B5B5',light_blue:'#4CC4EB',blue:'#4B56C9',purple:'#9D42D1',magenta:'#D95ECE',pink:'#F797B5'};
+const texLoader=new THREE.TextureLoader(), texCache={}, viewers=[];
+function getTex(url){if(!url)return null;if(texCache[url])return texCache[url];const t=texLoader.load(url);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.encoding=THREE.sRGBEncoding;texCache[url]=t;return t;}
+function buildMesh(item,dyeKey){
+  const grp=new THREE.Group();
+  const baseUrl=(dyeKey&&item.dyeTextures&&item.dyeTextures[dyeKey])||(item.textures&&item.textures.base)||(item.textures&&item.textures['0']);
+  const baseMat=new THREE.MeshLambertMaterial({map:getTex(baseUrl),transparent:true,alphaTest:0.1,side:THREE.DoubleSide});
+  (item.cubes||[]).forEach(c=>{
+    const sx=Math.max(0.02,Math.abs(c.to[0]-c.from[0])),sy=Math.max(0.02,Math.abs(c.to[1]-c.from[1])),sz=Math.max(0.02,Math.abs(c.to[2]-c.from[2]));
+    const geo=new THREE.BoxGeometry(sx,sy,sz);
+    if(c.uv&&c.uv.length>=24){
+      const uvAttr=geo.attributes.uv,mapOrder=[5,4,0,1,3,2];
+      for(let f=0;f<6;f++){const si=mapOrder[f]*4,u0=c.uv[si]/16,v0=1-c.uv[si+3]/16,u1=c.uv[si+2]/16,v1=1-c.uv[si+1]/16;
+        uvAttr.setXY(f*4,u0,v1);uvAttr.setXY(f*4+1,u1,v1);uvAttr.setXY(f*4+2,u0,v0);uvAttr.setXY(f*4+3,u1,v0);}
+    }
+    const mesh=new THREE.Mesh(geo,baseMat);
+    const cx=(c.from[0]+c.to[0])/2-8,cy=(c.from[1]+c.to[1])/2-8,cz=(c.from[2]+c.to[2])/2-8;
+    const piv=new THREE.Group();piv.position.set(c.piv[0]-8,c.piv[1]-8,c.piv[2]-8);
+    piv.rotation.set(THREE.MathUtils.degToRad(c.rot[0]),THREE.MathUtils.degToRad(c.rot[1]),THREE.MathUtils.degToRad(c.rot[2]),'ZYX');
+    mesh.position.set(cx-(c.piv[0]-8),cy-(c.piv[1]-8),cz-(c.piv[2]-8));
+    piv.add(mesh);grp.add(piv);
+  });
+  return grp;
+}
+function mount3D(wrap,item){
+  const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,1.15));const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(12,24,18);sc.add(dl);
+  const grid=new THREE.GridHelper(24,12,0x334155,0x1e293b);grid.position.y=-8;sc.add(grid);
+  let model=buildMesh(item,null);sc.add(model);
+  const cam=new THREE.PerspectiveCamera(40,wrap.clientWidth/240,0.1,500);cam.position.set(22,18,26);
+  const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setSize(wrap.clientWidth,240);ren.setPixelRatio(Math.min(2,window.devicePixelRatio));
+  wrap.appendChild(ren.domElement);
+  const ctrl=new THREE.OrbitControls(cam,ren.domElement);ctrl.enableDamping=true;ctrl.target.set(0,0,0);
+  const vw={ren,sc,cam,ctrl,wrap,setDye:(k)=>{sc.remove(model);model=buildMesh(item,k);sc.add(model);}};
+  viewers.push(vw);return vw;
+}
+function animate(){requestAnimationFrame(animate);viewers.forEach(v=>{if(v.wrap.offsetParent){v.ctrl.update();v.ren.render(v.sc,v.cam);}});}
+
+let DATA={items:[]}, STATE=JSON.parse(localStorage.getItem('mod_cat_v1')||'{}');
+function saveState(){localStorage.setItem('mod_cat_v1',JSON.stringify(STATE));updateStats();}
+function updateStats(){const tot=DATA.items.length;let k=0,d=0;DATA.items.forEach(i=>{const s=STATE[i.id]&&STATE[i.id].st;if(s==='keep')k++;if(s==='drop')d++;});document.getElementById('stats').textContent='Всего: '+tot+' • ✅ Оставить: '+k+' • ❌ Убрать: '+d+' • Осталось: '+(tot-k-d);}
+function render(){
+  viewers.forEach(v=>v.ren.dispose());viewers.length=0;
+  const grid=document.getElementById('grid');grid.innerHTML='';
+  const ff=document.getElementById('folderFilter').value,sf=document.getElementById('statusFilter').value,q=document.getElementById('searchBox').value.toLowerCase();
+  DATA.items.filter(it=>{
+    const st=(STATE[it.id]&&STATE[it.id].st)||'todo';
+    if(ff&&it.folder!==ff)return false;
+    if(sf!=='all'&&st!==sf)return false;
+    if(q&&!it.name.toLowerCase().includes(q)&&!it.id.includes(q))return false;
+    return true;
+  }).forEach(it=>{
+    const cur=STATE[it.id]||{};
+    const card=document.createElement('div');card.className='card '+(cur.st||'');
+    const badges=[];
+    if(it.seat>=0)badges.push('🪑 Сидушка');
+    if(it.slots>0)badges.push('📦 Шкаф ('+it.slots+' сл.)');
+    if(it.light>0)badges.push('💡 Свет '+it.light);
+    if(it.dyeable)badges.push('🎨 Красится');
+    card.innerHTML='<div class="canvas-wrap"><div class="badges">'+badges.map(b=>'<span class="badge">'+b+'</span>').join('')+'</div></div>'
+      +'<div class="body"><div class="title">'+it.name+'</div><div class="sub">'+it.section+' / '+(it.folder||'Без папки')+'</div><div class="dyes"></div>'
+      +'<input class="note" placeholder="Комментарий (напр. перекрасить / убрать)..." value="'+(cur.note||'').replace(/"/g,'&quot;')+'">'
+      +'<div class="actions"><button class="btn-ok '+(cur.st==='keep'?'act':'')+'">✅ Оставить</button><button class="btn-no '+(cur.st==='drop'?'act':'')+'">❌ Убрать</button></div></div>';
+    grid.appendChild(card);
+    const vw=mount3D(card.querySelector('.canvas-wrap'),it);
+    if(it.dyeable){
+      const db=card.querySelector('.dyes');
+      Object.entries(DYE_COLS).forEach(([k,hex])=>{
+        const dot=document.createElement('div');dot.className='dye';dot.style.background=hex;dot.title=k;
+        dot.onclick=()=>{db.querySelectorAll('.dye').forEach(x=>x.classList.remove('act'));dot.classList.add('act');vw.setDye(k);};
+        db.appendChild(dot);
+      });
+    }
+    const noteIn=card.querySelector('.note');
+    noteIn.oninput=()=>{STATE[it.id]={...STATE[it.id],note:noteIn.value};saveState();};
+    card.querySelector('.btn-ok').onclick=()=>{STATE[it.id]={...STATE[it.id],st:cur.st==='keep'?'':'keep'};saveState();render();};
+    card.querySelector('.btn-no').onclick=()=>{STATE[it.id]={...STATE[it.id],st:cur.st==='drop'?'':'drop'};saveState();render();};
+  });
+  updateStats();
+}
+function buildReport(){
+  const drop=[],keep=[];
+  DATA.items.forEach(i=>{const s=STATE[i.id];if(!s)return;const line='- '+i.name+' ('+i.id+')'+(s.note?' — '+s.note:'');if(s.st==='drop')drop.push(line);else if(s.st==='keep')keep.push(line);});
+  return '### ❌ Убрать ('+drop.length+'):\n'+(drop.join('\n')||'нет')+'\n\n### ✅ Оставить ('+keep.length+'):\n'+(keep.join('\n')||'нет');
+}
+function copyReport(){navigator.clipboard.writeText(buildReport());alert('✔ Отчёт скопирован! Вставьте его в сообщение.');}
+function sendChoice(){
+  const rep=buildReport();navigator.clipboard.writeText(rep);
+  if(DATA.repo){
+    const url='https://github.com('Выбор моделей из каталога')+'&body='+encodeURIComponent(rep);
+    window.open(url,'_blank');
+  }else alert('✔ Список скопирован в буфер обмена! Вставьте его в сообщение.');
+}
+fetch('catalog.json').then(r=>r.json()).then(d=>{
+  DATA=d;document.getElementById('modTitle').textContent='Каталог: '+d.modName;
+  const folders=[...new Set(d.items.map(i=>i.folder).filter(Boolean))].sort();
+  const sel=document.getElementById('folderFilter');folders.forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent='📁 '+f;sel.appendChild(o);});
+  sel.onchange=render;document.getElementById('statusFilter').onchange=render;document.getElementById('searchBox').oninput=render;
+  render();animate();
+});
+</script>
+</body>
+</html>
