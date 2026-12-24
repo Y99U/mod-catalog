@@ -73,13 +73,18 @@ const FACES=[
   {idx:4,v:[[0,1,1],[0,1,0],[0,0,0],[0,0,1]],sh:0.78},
   {idx:5,v:[[1,1,0],[1,1,1],[1,0,1],[1,0,0]],sh:0.88}
 ];
-async function getImg(item,dyeKey){
-  if(!item.tex)return null;
-  const key=item.id+'_'+(dyeKey||'base');if(imgCache[key])return imgCache[key];
-  let url=item.tex;
-  if(dyeKey){url=(item.customDyes&&item.customDyes[dyeKey])||await recolorDataUrl(item.tex,dyeKey,item.dyeMode||'AUTO');}
-  const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=url;});
-  imgCache[key]=im;return im;
+async function getImgs(item,dyeKey){
+  const list=(item.texList&&item.texList.length)?item.texList:(item.tex?[item.tex]:[]);
+  const out=[];
+  for(let i=0;i<list.length;i++){
+    const key=item.id+'_'+i+'_'+(dyeKey||'base');
+    if(imgCache[key]){out.push(imgCache[key]);continue;}
+    let url=list[i];
+    if(dyeKey&&i===0)url=(item.customDyes&&item.customDyes[dyeKey])||await recolorDataUrl(url,dyeKey,item.dyeMode||'AUTO');
+    const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=url;});
+    imgCache[key]=im;out.push(im);
+  }
+  return out;
 }
 function rotZYX(p,piv,rx,ry,rz){
   let x=p[0]-piv[0],y=p[1]-piv[1],z=p[2]-piv[2];
@@ -89,9 +94,9 @@ function rotZYX(p,piv,rx,ry,rz){
   if(ax){const c=Math.cos(ax),s=Math.sin(ax),ny=y*c-z*s;z=y*s+z*c;y=ny;}
   return[x+piv[0],y+piv[1],z+piv[2]];
 }
-function buildGeo(cubes){
+function buildBatches(cubes){
   let minX=99,minY=99,minZ=99,maxX=-99,maxY=-99,maxZ=-99;
-  const raw=[];
+  const byTex=new Map();
   (cubes||[]).forEach(c=>{
     const f=c.from,t=c.to,piv=c.piv||[8,8,8],rot=c.rot||[0,0,0],mask=c.mask||63;
     FACES.forEach(fc=>{
@@ -103,14 +108,21 @@ function buildGeo(cubes){
       let tc=[[uv[0]/16,uv[1]/16],[uv[2]/16,uv[1]/16],[uv[2]/16,uv[3]/16],[uv[0]/16,uv[3]/16]];
       const steps=(((ur||0)%360)+360)%360/90;
       for(let s=0;s<steps;s++)tc=[tc[1],tc[2],tc[3],tc[0]];
-      [0,1,2,0,2,3].forEach(i=>raw.push({p:pts[i],t:tc[i],sh:fc.sh}));
+      const tIdx=(c.ft&&c.ft.length>fc.idx&&c.ft[fc.idx]>=0)?c.ft[fc.idx]:0;
+      if(!byTex.has(tIdx))byTex.set(tIdx,[]);
+      const arr=byTex.get(tIdx);
+      [0,1,2,0,2,3].forEach(i=>arr.push({p:pts[i],t:tc[i],sh:fc.sh}));
     });
   });
   const cx=minX<=maxX?(minX+maxX)/2:8,cy=minY<=maxY?(minY+maxY)/2:8,cz=minZ<=maxZ?(minZ+maxZ)/2:8;
   const span=minX<=maxX?Math.max(4,maxX-minX,maxY-minY,maxZ-minZ):16;
-  const buf=new Float32Array(raw.length*6);
-  raw.forEach((v,i)=>{const o=i*6;buf[o]=v.p[0]-cx;buf[o+1]=v.p[1]-cy;buf[o+2]=v.p[2]-cz;buf[o+3]=v.t[0];buf[o+4]=v.t[1];buf[o+5]=v.sh;});
-  return{buf,count:raw.length,span};
+  const batches=[];
+  byTex.forEach((raw,tIdx)=>{
+    const buf=new Float32Array(raw.length*6);
+    raw.forEach((v,i)=>{const o=i*6;buf[o]=v.p[0]-cx;buf[o+1]=v.p[1]-cy;buf[o+2]=v.p[2]-cz;buf[o+3]=v.t[0];buf[o+4]=v.t[1];buf[o+5]=v.sh;});
+    batches.push({tIdx,buf,count:raw.length});
+  });
+  return{batches,span};
 }
 async function attach3D(wrap,item){
   wrap.querySelectorAll('canvas').forEach(c=>c.remove());
@@ -120,18 +132,30 @@ async function attach3D(wrap,item){
   const fs='precision mediump float;uniform sampler2D uTex;uniform int uHas;varying vec2 vUv;varying float vSh;void main(){vec4 c=uHas==1?texture2D(uTex,vUv):vec4(0.6,0.7,0.8,1.0);if(c.a<0.1)discard;gl_FragColor=vec4(c.rgb*vSh,c.a);}';
   const sh=(tp,src)=>{const o=gl.createShader(tp);gl.shaderSource(o,src);gl.compileShader(o);return o;};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
-  const geo=buildGeo(item.cubes),vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,geo.buf,gl.STATIC_DRAW);
-  const bindA=(nm,sz,off)=>{const l=gl.getAttribLocation(pr,nm);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,24,off);};
-  bindA('aPos',3,0);bindA('aUv',2,12);bindA('aSh',1,20);
-  const tex=gl.createTexture(),uRot=gl.getUniformLocation(pr,'uRot'),uScale=gl.getUniformLocation(pr,'uScale'),uHas=gl.getUniformLocation(pr,'uHas');
-  const setTex=im=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(im&&im.width){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.uniform1i(uHas,1);}else gl.uniform1i(uHas,0);};
-  setTex(await getImg(item,wrap.dataset.dye||null));
+  const geo=buildBatches(item.cubes);
+  const gpuBatches=geo.batches.map(b=>{const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,b.buf,gl.STATIC_DRAW);return{tIdx:b.tIdx,vb,count:b.count};});
+  const aPos=gl.getAttribLocation(pr,'aPos'),aUv=gl.getAttribLocation(pr,'aUv'),aSh=gl.getAttribLocation(pr,'aSh');
+  gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aUv);gl.enableVertexAttribArray(aSh);
+  const uRot=gl.getUniformLocation(pr,'uRot'),uScale=gl.getUniformLocation(pr,'uScale'),uHas=gl.getUniformLocation(pr,'uHas');
+  let glTexs=[];
+  const loadTexs=async dk=>{
+    glTexs.forEach(t=>gl.deleteTexture(t));
+    const imgs=await getImgs(item,dk);
+    glTexs=imgs.map(im=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(im&&im.width)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);return t;});
+  };
+  await loadTexs(wrap.dataset.dye||null);
   let yaw=-0.65,pitch=0.42,zoom=1.0,drag=false,lx=0,ly=0;
   const draw=()=>{
     gl.viewport(0,0,cvs.width,cvs.height);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const asp=cvs.width/Math.max(1,cvs.height),s=(1.25*zoom)/geo.span;
     gl.uniform2f(uRot,yaw,pitch);gl.uniform2f(uScale,s/asp,s);
-    gl.drawArrays(gl.TRIANGLES,0,geo.count);
+    gpuBatches.forEach(b=>{
+      gl.bindBuffer(gl.ARRAY_BUFFER,b.vb);
+      gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aUv,2,gl.FLOAT,false,24,12);gl.vertexAttribPointer(aSh,1,gl.FLOAT,false,24,20);
+      const tx=glTexs[b.tIdx]||glTexs[0];
+      if(tx){gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform1i(uHas,1);}else gl.uniform1i(uHas,0);
+      gl.drawArrays(gl.TRIANGLES,0,b.count);
+    });
   };
   const down=(x,y)=>{drag=true;lx=x;ly=y;},move=(x,y)=>{if(!drag)return;yaw-=(x-lx)*0.015;pitch=Math.max(-1.4,Math.min(1.4,pitch+(y-ly)*0.015));lx=x;ly=y;draw();};
   cvs.onmousedown=e=>down(e.clientX,e.clientY);window.onmouseup=()=>drag=false;window.onmousemove=e=>move(e.clientX,e.clientY);
@@ -139,7 +163,7 @@ async function attach3D(wrap,item){
   cvs.ontouchmove=e=>{if(e.touches[0]){e.preventDefault();move(e.touches[0].clientX,e.touches[0].clientY);}};
   cvs.ontouchend=()=>drag=false;
   cvs.onwheel=e=>{e.preventDefault();zoom=Math.max(0.4,Math.min(3.0,zoom-e.deltaY*0.001));draw();};
-  activeViewers.set(wrap,{setDye:async k=>{wrap.dataset.dye=k;setTex(await getImg(item,k));draw();}});
+  activeViewers.set(wrap,{setDye:async k=>{wrap.dataset.dye=k;await loadTexs(k);draw();}});
   draw();
 }
 
