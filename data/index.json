@@ -2,7 +2,7 @@
   "modName": "Реликварий",
   "repo": "Y99U/mod-catalog",
   "k": "SgBHu1mDKEBCZkBEegRDSAQCz4gCphwK24gYC0GaXIDLDwwNQsAN3AALuVDCtdzFc8TaplhErBBbpBTBj0GKtkAKixQbpFRFqNBCUsAENsxarVgL7oSB48iMuMTP",
-  "total": 138,
+  "total": 154,
   "chunks": [
     "data/chunk_0.json",
     "data/chunk_1.json",
@@ -10,6 +10,7 @@
     "data/chunk_3.json",
     "data/chunk_4.json",
     "data/chunk_5.json",
-    "data/chunk_6.json"
+    "data/chunk_6.json",
+    "data/chunk_7.json"
   ]
 }
