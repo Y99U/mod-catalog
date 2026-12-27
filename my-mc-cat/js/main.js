@@ -5,6 +5,7 @@ MyCat.Main = {
   lastTime: performance.now(),
   accDt: 0,
   boostTimer: 0,
+  pixelScale: 0.68,
 
   init() {
     MyCat.State.init();
@@ -18,7 +19,7 @@ MyCat.Main = {
       powerPreference: 'low-power'
     });
     this.renderer.setPixelRatio(1);
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.updateSize();
 
     this.scene = new THREE.Scene();
     MyCat.Shaders.setup(this.scene, this.renderer);
@@ -35,11 +36,18 @@ MyCat.Main = {
     window.addEventListener('pointerdown', () => { this.boostTimer = 3.0; }, { passive: true });
     window.addEventListener('resize', () => {
       this.updateCamera();
-      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.updateSize();
     });
 
     setInterval(() => MyCat.State.save(), 10000);
     requestAnimationFrame((t) => this.loop(t));
+  },
+
+  updateSize() {
+    if (!this.renderer) return;
+    const w = Math.max(240, Math.round(window.innerWidth * this.pixelScale));
+    const h = Math.max(180, Math.round(window.innerHeight * this.pixelScale));
+    this.renderer.setSize(w, h, false);
   },
 
   updateShadows() {},
@@ -65,13 +73,13 @@ MyCat.Main = {
 
   getTargetStep() {
     const st = MyCat.State.data;
-    if (this.boostTimer > 0) return 0.0155; // 60 FPS при кликах и взаимодействии
+    if (this.boostTimer > 0) return 0.0155;
     if (MyCat.CatAnim && MyCat.CatAnim.actionTimer > 0) return 0.0155;
     if (MyCat.CatPotions && MyCat.CatPotions.active) return 0.0155;
     if (MyCat.RoomFX && MyCat.RoomFX.particles.length > 0) return 0.0155;
     if (MyCat.RoomWindow && MyCat.RoomWindow.activeMob) return 0.0155;
-    if (st.room === 'bed' && st.sleeping) return 0.052; // ~19 FPS во сне
-    return 0.032; // 30 FPS в спокойном режиме
+    if (st.room === 'bed' && st.sleeping) return 0.052;
+    return 0.032;
   },
 
   loop(now) {
