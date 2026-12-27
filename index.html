@@ -1,20 +1,27 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Оценка 3D-моделей</title>
-<link rel="stylesheet" href="style.css?v=1798159329">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Оценка 3D-моделей</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body style="background:#12151e;color:#e2e8f0">
-<div class="topbar">
-  <div><b id="modTitle">Загрузка...</b><div class="sub" id="stats">Подготовка карточек...</div></div>
-  <div style="display:flex;gap:6px">
-    <button class="btn-back" onclick="goBack()" title="Вернуть предыдущую карточку">↩ Назад</button>
-    <button class="btn-back" style="background:#1e3a8a;border-color:#3b82f6" onclick="finishNow()">🏁 Завершить</button>
+<body>
+  <div class="topbar">
+    <div>
+      <div id="modTitle" style="font-weight:800;font-size:16px">Загрузка...</div>
+      <div id="stats" style="font-size:12px;color:#94a3b8;margin-top:2px">Подготовка карточек...</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <a href="my-mc-cat/" class="btn-cat">🐱 Кот 3D</a>
+      <button class="btn-back" onclick="goBack()">↩ Назад</button>
+      <button class="btn-back" onclick="finishNow()">🏁 Завершить</button>
+    </div>
+    <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
   </div>
-  <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
-</div>
-<div class="deck" id="deck"></div>
-<script src="app.js?v=1798159329"></script>
+
+  <div class="deck" id="deck"></div>
+
+  <script src="app.js"></script>
 </body>
 </html>
