@@ -8,6 +8,17 @@ MyCat.UI = {
     MyCat.Font.init();
     const ico = (k, sz = 32) => MyCat.Icons.html(k, sz);
 
+    // Кнопка возврата в основной каталог моделей слева сверху
+    const petInfo = document.querySelector('.pet-info');
+    const backBtn = document.createElement('button');
+    backBtn.className = 'mc-btn';
+    backBtn.onclick = () => {
+      MyCat.State.save();
+      window.location.href = '../';
+    };
+    MyCat.Font.renderEl(backBtn, 'Назад', ico('living', 26), 2.5);
+    petInfo.prepend(backBtn);
+
     const topRight = document.querySelector('.hud-top');
     const actionsDiv = document.createElement('div');
     actionsDiv.style.display = 'flex';
