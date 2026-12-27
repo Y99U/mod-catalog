@@ -14,9 +14,9 @@ MyCat.RoomBlocks = {
       const nx = norm.getX(i), ny = norm.getY(i), nz = norm.getZ(i);
       let s = 1.0;
       if (ny > 0.5) s = 1.0;
-      else if (ny < -0.5) s = 0.48;
-      else if (Math.abs(nz) > 0.5) s = 0.82;
-      else if (Math.abs(nx) > 0.5) s = 0.65;
+      else if (ny < -0.5) s = 0.52;
+      else if (Math.abs(nz) > 0.5) s = 0.85;
+      else if (Math.abs(nx) > 0.5) s = 0.70;
       colors[i * 3] = s; colors[i * 3 + 1] = s; colors[i * 3 + 2] = s;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -78,7 +78,6 @@ MyCat.RoomBlocks = {
     m.castShadow = (shape !== 'carpet' && !emissive);
     m.receiveShadow = true;
 
-    // Угловой Ambient Occlusion: мягко затемняет блоки в дальних углах, у пола и под потолком
     if (!emissive && shape === 'cube') {
       const distFromCenter = Math.hypot(x, z);
       const isCornerWall = (x <= -4 && z <= -3) || (y === 0 && (z === -4 || x === -5)) || (y >= 4);
@@ -107,30 +106,66 @@ MyCat.RoomBlocks = {
     return geo;
   },
 
+  // Ровная вертикальная пиксельная текстура блочной цепи Minecraft (3x16 пикселей)
+  getChainTex() {
+    if (this.texCache.vanillaChain) return this.texCache.vanillaChain;
+    const c = document.createElement('canvas');
+    c.width = 3;
+    c.height = 16;
+    const ctx = c.getContext('2d');
+    const d1 = '#1f232b', d2 = '#39404d', l1 = '#5b6475', l2 = '#7b8599';
+
+    // Рисуем 2 переплетённых вертикальных звена на 16 пикселей высоты
+    const px = (x, y, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); };
+    // Звено 1 (y: 0..6, полная ширина 3px)
+    px(0,0,d1); px(1,0,d2); px(2,0,d1);
+    px(0,1,d2);             px(2,1,l1);
+    px(0,2,l1);             px(2,2,l2);
+    px(0,3,d2); px(1,3,l1); px(2,3,l1);
+    px(0,4,l1);             px(2,4,d2);
+    px(0,5,d2);             px(2,5,l1);
+    px(0,6,d1); px(1,6,d2); px(2,6,d1);
+
+    // Звено 2 (y: 6..15, вид с ребра по центру x = 1)
+    for (let y = 7; y <= 14; y++) {
+      px(1, y, y % 2 === 0 ? l2 : d2);
+    }
+    px(1, 15, d1);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.wrapT = THREE.RepeatWrapping;
+    this.texCache.vanillaChain = tex;
+    return tex;
+  },
+
   placeLantern(group, x, topY, z) {
     const cx = x + 0.5, cz = z + 0.5;
     const p = 1 / 16;
     const ly = 2.05;
     const pack = window.CatCraft && window.CatCraft.VANILLA_ASSETS;
 
-    const cUri = pack && (pack['exact_chain'] || pack['exact_iron_chain']);
+    // 1. Строго вертикальная цепь из двух перекрещивающихся плоскостей (как блок цепи в Minecraft)
     const chainLen = topY - (ly + 5.5 * p);
-    if (cUri) {
-      const cImg = new Image();
-      const cTex = new THREE.Texture(cImg);
-      cTex.magFilter = THREE.NearestFilter; cTex.minFilter = THREE.NearestFilter;
-      cTex.wrapT = THREE.RepeatWrapping; cTex.repeat.set(1, Math.round(chainLen));
-      cImg.onload = () => { cTex.needsUpdate = true; };
-      cImg.src = cUri;
-      const cMat = new THREE.MeshBasicMaterial({ map: cTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide });
-      [Math.PI / 4, -Math.PI / 4].forEach(rot => {
-        const pl = new THREE.Mesh(new THREE.PlaneGeometry(3 * p, chainLen), cMat);
-        pl.position.set(cx, topY - chainLen * 0.5, cz);
-        pl.rotation.y = rot;
-        group.add(pl);
-      });
-    }
+    const cTex = this.getChainTex().clone();
+    cTex.needsUpdate = true;
+    cTex.repeat.set(1, chainLen);
 
+    const cMat = new THREE.MeshBasicMaterial({
+      map: cTex,
+      transparent: true,
+      alphaTest: 0.4,
+      side: THREE.DoubleSide
+    });
+    [Math.PI / 4, -Math.PI / 4].forEach(rot => {
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(3 * p, chainLen), cMat);
+      pl.position.set(cx, topY - chainLen * 0.5, cz);
+      pl.rotation.y = rot;
+      group.add(pl);
+    });
+
+    // 2. Оригинальный фонарь Minecraft
     const lUri = pack && pack['exact_lantern'];
     const img = new Image();
     const tex = new THREE.Texture(img);
