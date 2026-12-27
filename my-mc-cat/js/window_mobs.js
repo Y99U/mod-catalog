@@ -4,7 +4,7 @@ MyCat.WindowMobs = {
     { id: 'zombie',   tex: 'mob_zombie',   type: 'humanoid', h64: true },
     { id: 'skeleton', tex: 'mob_skeleton', type: 'skeleton', h64: false },
     { id: 'enderman', tex: 'mob_enderman', type: 'enderman', h64: false },
-    { id: 'pig',      tex: 'mob_pig',      type: 'pig',      h64: true },
+    { id: 'pig',      tex: 'mob_pig',      type: 'pig',      h64: false },
     { id: 'sheep',    tex: 'mob_sheep',    type: 'sheep',    h64: false },
     { id: 'villager', tex: 'mob_villager', type: 'villager', h64: true }
   ],

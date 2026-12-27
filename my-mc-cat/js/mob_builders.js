@@ -1,6 +1,4 @@
 MyCat.MobBuilders = {
-  pigTexCache: null,
-
   makeTexMat(key, fallbackColor, alpha = false) {
     const pack = window.CatCraft && window.CatCraft.VANILLA_ASSETS;
     const uri = pack && pack[key];
@@ -18,60 +16,6 @@ MyCat.MobBuilders = {
       alphaTest: alpha ? 0.1 : 0,
       side: alpha ? THREE.DoubleSide : THREE.FrontSide
     });
-  },
-
-  getPigMat() {
-    if (this.pigTexCache) return this.pigTexCache;
-
-    const c = document.createElement('canvas');
-    c.width = 64; c.height = 64;
-    const ctx = c.getContext('2d');
-
-    // Базовый розовый цвет кожи свиньи
-    ctx.fillStyle = '#f0a2b6';
-    ctx.fillRect(0, 0, 64, 64);
-
-    // Контрастные пиксельные пятна и тени по всей шкурке
-    const spots = ['#df829b', '#f8becd', '#d16b87', '#e893aa'];
-    for (let y = 0; y < 64; y++) {
-      for (let x = 0; x < 64; x++) {
-        const hash = (x * 17 + y * 31 + (x ^ y) * 7) % 11;
-        if (hash < 4) {
-          ctx.fillStyle = spots[hash];
-          ctx.fillRect(x, y, 1, 1);
-        }
-      }
-    }
-
-    // Затемнение снизу живота и на сгибах
-    ctx.fillStyle = '#c9627e';
-    ctx.fillRect(36, 8, 8, 16);
-
-    // Лицо свиньи (u=8, v=8, размер 8x8): белки и чёрные зрачки по краям морды
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(8, 11, 2, 1);
-    ctx.fillRect(14, 11, 2, 1);
-    ctx.fillStyle = '#141414';
-    ctx.fillRect(8, 11, 1, 1);
-    ctx.fillRect(15, 11, 1, 1);
-
-    // Пятачок (u=17, v=17, размер 4x3) с рамкой и тёмными ноздрями
-    ctx.fillStyle = '#de7692';
-    ctx.fillRect(17, 17, 4, 3);
-    ctx.fillStyle = '#7a293f';
-    ctx.fillRect(17, 18, 1, 1);
-    ctx.fillRect(20, 18, 1, 1);
-
-    // Копытца внизу ног (u=0..16, v=26..28)
-    ctx.fillStyle = '#b55670';
-    ctx.fillRect(0, 26, 16, 2);
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.magFilter = THREE.NearestFilter;
-    tex.minFilter = THREE.NearestFilter;
-    tex.flipY = false;
-    this.pigTexCache = new THREE.MeshLambertMaterial({ map: tex });
-    return this.pigTexCache;
   },
 
   attachBow(armPivot) {
@@ -154,7 +98,7 @@ MyCat.MobBuilders = {
 
   buildPig(grp, headPivot, legs, mat, addLimb, addPart) {
     const s = 1 / 16;
-    const pigMat = this.getPigMat();
+    const pigMat = this.makeTexMat('mob_pig', '#f4a6b8', false);
 
     addLimb(4, 6, 4, 0, 16, -3, 6,  5, legs, pigMat);
     addLimb(4, 6, 4, 0, 16,  3, 6,  5, legs, pigMat);
@@ -162,9 +106,9 @@ MyCat.MobBuilders = {
     addLimb(4, 6, 4, 0, 16,  3, 6, -5, legs, pigMat);
 
     const body = addPart(10, 16, 8, 28, 8, 0, 10, 0, grp, pigMat);
-    body.rotation.x = -Math.PI / 2;
+    body.rotation.x = Math.PI / 2;
 
-    headPivot.position.set(0, 12 * s, 8 * s);
+    headPivot.position.set(0, 12 * s, 6 * s);
     addPart(8, 8, 8, 0, 0, 0, 0, 2, headPivot, pigMat);
     addPart(4, 3, 1, 16, 16, 0, -1.5, 6.5, headPivot, pigMat);
   }
