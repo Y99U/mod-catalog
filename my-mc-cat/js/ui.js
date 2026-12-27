@@ -2,6 +2,7 @@ MyCat.UI = {
   toastTimer: null,
   lastRenderedLevel: -1,
   lastCoins: -1,
+  lastMobState: null,
 
   isMob() {
     return window.innerWidth <= 768;
@@ -10,45 +11,74 @@ MyCat.UI = {
   init() {
     MyCat.Icons.applyGuiTextures();
     MyCat.Font.init();
+    this.lastMobState = this.isMob();
+    this.buildTopAndBottom();
+
+    window.addEventListener('resize', () => {
+      const curMob = this.isMob();
+      if (curMob !== this.lastMobState) {
+        this.lastMobState = curMob;
+        this.lastRenderedLevel = -1;
+        this.buildTopAndBottom();
+      }
+    });
+  },
+
+  buildTopAndBottom() {
     const mob = this.isMob();
-    const ico = (k, sz = 32) => MyCat.Icons.html(k, mob ? Math.round(sz * 0.72) : sz);
-    const sc = (val) => mob ? Math.max(1.5, val - 0.5) : val;
+    const ico = (k, sz) => MyCat.Icons.html(k, mob ? Math.round(sz * 0.56) : sz);
 
     const petInfo = document.querySelector('.pet-info');
+    const oldBack = document.getElementById('btn-back-cat');
+    if (oldBack) oldBack.remove();
+
     const backBtn = document.createElement('button');
     backBtn.className = 'mc-btn';
+    backBtn.id = 'btn-back-cat';
     backBtn.onclick = () => {
       MyCat.State.save();
       window.location.href = '../';
     };
-    MyCat.Font.renderEl(backBtn, 'Назад', ico('living', 26), sc(2.5));
+    MyCat.Font.renderEl(backBtn, 'Назад', ico('living', 26), mob ? 1.35 : 2.5);
     petInfo.prepend(backBtn);
 
     const topRight = document.querySelector('.hud-top');
-    const actionsDiv = document.createElement('div');
-    actionsDiv.style.display = 'flex';
-    actionsDiv.style.gap = mob ? '6px' : '12px';
+    let actionsDiv = document.getElementById('top-right-actions');
+    if (!actionsDiv) {
+      actionsDiv = document.createElement('div');
+      actionsDiv.id = 'top-right-actions';
+      actionsDiv.style.display = 'flex';
+      topRight.appendChild(actionsDiv);
+    }
+    actionsDiv.style.gap = mob ? '4px' : '12px';
 
-    const volBtn = document.createElement('button');
-    volBtn.className = 'mc-btn';
-    volBtn.id = 'btn-vol';
-    volBtn.onclick = () => {
-      const v = MyCat.Audio.cycleVolume();
-      this.updateVolBtn();
-      this.toast(`Громкость: ${Math.round(v * 100)}%`, 'note_block');
-    };
+    let volBtn = document.getElementById('btn-vol');
+    if (!volBtn) {
+      volBtn = document.createElement('button');
+      volBtn.className = 'mc-btn';
+      volBtn.id = 'btn-vol';
+      volBtn.onclick = () => {
+        const v = MyCat.Audio.cycleVolume();
+        this.updateVolBtn();
+        this.toast(`Громкость: ${Math.round(v * 100)}%`, 'note_block');
+      };
+      actionsDiv.appendChild(volBtn);
+    }
 
-    const babyBtn = document.createElement('button');
-    babyBtn.className = 'mc-btn';
-    babyBtn.id = 'btn-baby';
-    babyBtn.onclick = () => this.toggleBaby();
+    let babyBtn = document.getElementById('btn-baby');
+    if (!babyBtn) {
+      babyBtn = document.createElement('button');
+      babyBtn.className = 'mc-btn';
+      babyBtn.id = 'btn-baby';
+      babyBtn.onclick = () => this.toggleBaby();
+      actionsDiv.appendChild(babyBtn);
+    }
 
     const skinBtn = document.getElementById('btn-skins');
-    skinBtn.onclick = () => this.openSkins();
-    MyCat.Font.renderEl(skinBtn, 'Окрас', ico('cat', 30), sc(3));
+    skinBtn.onclick = () => MyCat.UISkins.open();
+    MyCat.Font.renderEl(skinBtn, 'Окрас', ico('cat', 30), mob ? 1.35 : 3);
+    actionsDiv.appendChild(skinBtn);
 
-    actionsDiv.append(volBtn, babyBtn, skinBtn);
-    topRight.appendChild(actionsDiv);
     this.updateVolBtn();
     this.updateBabyBtn();
 
@@ -66,7 +96,7 @@ MyCat.UI = {
 
     bar.querySelectorAll('.mc-slot').forEach((btn, i) => {
       const r = rooms[i];
-      MyCat.Font.renderEl(btn, r.name, ico(r.icon, 32), mob ? 1.8 : 2.5);
+      MyCat.Font.renderEl(btn, r.name, ico(r.icon, 32), mob ? 1.25 : 2.5);
       btn.onclick = () => {
         bar.querySelectorAll('.mc-slot').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
@@ -85,7 +115,7 @@ MyCat.UI = {
     if (!btn) return;
     const mob = this.isMob();
     const pct = Math.round(MyCat.Audio.getMaster() * 100);
-    MyCat.Font.renderEl(btn, `${pct}%`, MyCat.Icons.html('note_block', mob ? 20 : 28), mob ? 2.2 : 3, pct === 0 ? '#ff6b6b' : '#ffffff');
+    MyCat.Font.renderEl(btn, `${pct}%`, MyCat.Icons.html('note_block', mob ? 16 : 28), mob ? 1.35 : 3, pct === 0 ? '#ff6b6b' : '#ffffff');
   },
 
   updateBabyBtn() {
@@ -93,7 +123,7 @@ MyCat.UI = {
     if (!btn) return;
     const mob = this.isMob();
     const isBaby = MyCat.State.data.isBaby;
-    MyCat.Font.renderEl(btn, isBaby ? 'Котёнок' : 'Взрослый', MyCat.Icons.html(isBaby ? 'milk' : 'xp', mob ? 20 : 28), mob ? 2.2 : 3);
+    MyCat.Font.renderEl(btn, isBaby ? 'Котёнок' : 'Взрослый', MyCat.Icons.html(isBaby ? 'milk' : 'xp', mob ? 16 : 28), mob ? 1.35 : 3);
   },
 
   toggleBaby() {
@@ -110,7 +140,7 @@ MyCat.UI = {
     const btn = document.createElement('button');
     btn.className = 'mc-btn';
     btn.onclick = onClick;
-    MyCat.Font.renderEl(btn, label, MyCat.Icons.html(iconKey, mob ? 22 : 28), mob ? 2.0 : 2.5);
+    MyCat.Font.renderEl(btn, label, MyCat.Icons.html(iconKey, mob ? 16 : 28), mob ? 1.35 : 2.5);
     tray.appendChild(btn);
   },
 
@@ -155,86 +185,17 @@ MyCat.UI = {
     this.toast(st.sleeping ? 'Кот лёг спать...' : 'Доброе утро!', st.sleeping ? 'moon' : 'sun');
   },
 
-  openSkins() {
-    const modal = document.getElementById('modal');
-    const st = MyCat.State.data;
-    const mob = this.isMob();
-    const ico = (k, sz = 20) => MyCat.Icons.html(k, mob ? 16 : sz);
-
-    const card = document.createElement('div');
-    card.className = 'modal-card';
-
-    const title = document.createElement('div');
-    title.style.textAlign = 'center';
-    MyCat.Font.renderEl(title, 'Выбор породы кота', '', mob ? 2.0 : 2.5, '#3f3f3f');
-    card.appendChild(title);
-
-    const grid = document.createElement('div');
-    grid.className = 'skins-grid';
-
-    MyCat.CONFIG.SKINS.forEach(s => {
-      const owned = st.ownedSkins.includes(s.id);
-      const isSel = st.skin === s.id;
-      const shortName = s.name.split(' (')[0];
-
-      const item = document.createElement('div');
-      item.className = 'skin-card' + (isSel ? ' selected' : '');
-
-      const lbl = document.createElement('div');
-      MyCat.Font.renderEl(lbl, shortName, '', mob ? 1.7 : 2, isSel ? '#ffff55' : '#ffffff');
-
-      const btn = document.createElement('button');
-      btn.className = 'mc-btn';
-      btn.onclick = () => this.selectSkin(s.id);
-      if (isSel) {
-        MyCat.Font.renderEl(btn, 'Выбран', '', mob ? 1.7 : 2, '#55ff55');
-      } else if (owned) {
-        MyCat.Font.renderEl(btn, 'Надеть', '', mob ? 1.7 : 2, '#ffffff');
-      } else {
-        MyCat.Font.renderEl(btn, `${s.cost}`, ico('emerald', 20), mob ? 1.7 : 2, '#ffffff');
-      }
-
-      item.append(lbl, btn);
-      grid.appendChild(item);
-    });
-
-    const closeBtn = document.createElement('button');
-    closeBtn.className = 'mc-btn';
-    closeBtn.style.justifyContent = 'center';
-    closeBtn.onclick = () => modal.classList.add('hidden');
-    MyCat.Font.renderEl(closeBtn, 'Закрыть', '', mob ? 2.0 : 2.5, '#ffffff');
-
-    card.append(grid, closeBtn);
-    modal.innerHTML = '';
-    modal.appendChild(card);
-    modal.classList.remove('hidden');
-  },
-
-  selectSkin(id) {
-    const st = MyCat.State.data;
-    const cfg = MyCat.CONFIG.SKINS.find(x => x.id === id);
-    if (!st.ownedSkins.includes(id)) {
-      if (st.coins < cfg.cost) { this.toast('Не хватает изумрудов!', 'emerald'); return; }
-      st.coins -= cfg.cost;
-      st.ownedSkins.push(id);
-    }
-    st.skin = id;
-    MyCat.CatModel.build(MyCat.Main.scene);
-    MyCat.Audio.meow(st.isBaby ? 1.45 : 1.1);
-    this.openSkins();
-  },
-
   updateHUD() {
     const st = MyCat.State.data;
     const mob = this.isMob();
-    const ico = (k, sz = 28) => MyCat.Icons.html(k, mob ? 20 : sz);
+    const ico = (k, sz = 28) => MyCat.Icons.html(k, mob ? 16 : sz);
     const coinsFloor = Math.floor(st.coins);
 
     if (this.lastRenderedLevel !== st.level || this.lastCoins !== coinsFloor) {
       this.lastRenderedLevel = st.level;
       this.lastCoins = coinsFloor;
-      MyCat.Font.renderEl(document.getElementById('pet-level'), `Ур. ${st.level}`, ico('xp'), mob ? 2.2 : 3, '#ffff55');
-      MyCat.Font.renderEl(document.getElementById('coin-count'), `${coinsFloor}`, ico('emerald'), mob ? 2.2 : 3, '#ffff55');
+      MyCat.Font.renderEl(document.getElementById('pet-level'), `Ур. ${st.level}`, ico('xp'), mob ? 1.4 : 3, '#ffff55');
+      MyCat.Font.renderEl(document.getElementById('coin-count'), `${coinsFloor}`, ico('emerald'), mob ? 1.4 : 3, '#ffff55');
       MyCat.Font.renderLevel(st.level);
     }
 
@@ -246,8 +207,8 @@ MyCat.UI = {
   toast(msg, iconKey = 'xp') {
     const mob = this.isMob();
     const t = document.getElementById('toast');
-    const iconHtml = MyCat.Icons.html(iconKey, mob ? 20 : 28);
-    MyCat.Font.renderEl(t, msg, iconHtml, mob ? 2.0 : 2.5, '#ffff55');
+    const iconHtml = MyCat.Icons.html(iconKey, mob ? 16 : 28);
+    MyCat.Font.renderEl(t, msg, iconHtml, mob ? 1.4 : 2.5, '#ffff55');
     t.classList.remove('hidden');
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
