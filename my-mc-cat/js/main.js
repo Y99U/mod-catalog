@@ -5,7 +5,7 @@ MyCat.Main = {
   lastTime: performance.now(),
   accDt: 0,
   boostTimer: 0,
-  pixelScale: 0.68,
+  pixelScale: 0.58,
 
   init() {
     MyCat.State.init();
