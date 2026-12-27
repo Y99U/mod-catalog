@@ -1,6 +1,19 @@
 MyCat.RoomBlocks = {
   texCache: {},
+  tintedCache: {},
   unitCubeGeo: null,
+
+  MULTI_FACES: {
+    crafting_table_front: ['crafting_table_front', 'crafting_table_side', 'crafting_table_top', 'oak_planks'],
+    furnace_front:        ['furnace_front', 'furnace_side', 'furnace_top', 'furnace_top'],
+    oak_log:              ['oak_log', 'oak_log', 'oak_log_top', 'oak_log_top'],
+    spruce_log:           ['spruce_log', 'spruce_log', 'spruce_log_top', 'spruce_log_top'],
+    dark_prismarine:      ['dark_prismarine', 'dark_prismarine', 'dark_prismarine', 'dark_prismarine'],
+    bookshelf:            ['bookshelf', 'bookshelf', 'oak_planks', 'oak_planks'],
+    barrel_side:          ['barrel_side', 'barrel_side', 'barrel_top', 'barrel_bottom'],
+    note_block:           ['note_block', 'note_block', 'note_block', 'note_block'],
+    grass_block_top:      ['grass_block_side', 'grass_block_side', 'grass_block_top', 'dirt']
+  },
 
   init() {
     this.unitCubeGeo = this.applyShading(new THREE.BoxGeometry(1, 1, 1));
@@ -12,25 +25,25 @@ MyCat.RoomBlocks = {
     const colors = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
       const nx = norm.getX(i), ny = norm.getY(i), nz = norm.getZ(i);
-      let s = 1.0;
-      if (ny > 0.5) s = 1.0;
-      else if (ny < -0.5) s = 0.52;
-      else if (Math.abs(nz) > 0.5) s = 0.85;
-      else if (Math.abs(nx) > 0.5) s = 0.70;
-      colors[i * 3] = s; colors[i * 3 + 1] = s; colors[i * 3 + 2] = s;
+      let r = 1.0, g = 1.0, b = 1.0;
+      if (ny > 0.5) { r = 1.08; g = 0.99; b = 0.84; }
+      else if (ny < -0.5) { r = 0.33; g = 0.38; b = 0.52; }
+      else if (Math.abs(nz) > 0.5) { r = 0.85; g = 0.81; b = 0.82; }
+      else if (Math.abs(nx) > 0.5) { r = 0.61; g = 0.65; b = 0.79; }
+      colors[i * 3] = r; colors[i * 3 + 1] = g; colors[i * 3 + 2] = b;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     return geo;
   },
 
-  getMat(assetKey, fallbackColor, emissive = false) {
+  getSingleMat(assetKey, fallbackColor, emissive = false) {
     const ck = `${assetKey}_${emissive}`;
     if (this.texCache[ck]) return this.texCache[ck];
 
     const pack = window.CatCraft && window.CatCraft.VANILLA_ASSETS;
     const uri = pack && pack[assetKey];
     if (!uri) {
-      const m = new THREE.MeshStandardMaterial({ color: fallbackColor, vertexColors: true, roughness: 0.88 });
+      const m = new THREE.MeshBasicMaterial({ color: fallbackColor, vertexColors: true });
       this.texCache[ck] = m;
       return m;
     }
@@ -43,20 +56,75 @@ MyCat.RoomBlocks = {
     img.onload = () => { tex.needsUpdate = true; };
     img.src = uri;
 
-    const isGlass = assetKey.includes('glass') || assetKey.includes('leaves');
-    const mat = emissive
-      ? new THREE.MeshBasicMaterial({ map: tex })
-      : new THREE.MeshStandardMaterial({
-          map: tex,
-          vertexColors: true,
-          roughness: isGlass ? 0.15 : 0.88,
-          metalness: assetKey.includes('iron') ? 0.45 : 0.04,
-          transparent: isGlass,
-          alphaTest: isGlass ? 0.1 : 0.5,
-          opacity: assetKey.includes('glass') ? 0.55 : 1.0
-        });
+    const isGlass = assetKey.includes('glass');
+    const isAlpha = isGlass || assetKey.includes('leaves');
+
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      vertexColors: !emissive,
+      transparent: isAlpha,
+      alphaTest: isGlass ? 0.05 : (isAlpha ? 0.4 : 0),
+      depthWrite: !isGlass
+    });
     this.texCache[ck] = mat;
     return mat;
+  },
+
+  getMat(assetKey, fallbackColor, emissive = false) {
+    const faces = this.MULTI_FACES[assetKey];
+    if (!faces) return this.getSingleMat(assetKey, fallbackColor, emissive);
+
+    const [front, side, top, bottom] = faces;
+    return [
+      this.getSingleMat(side, fallbackColor, emissive),
+      this.getSingleMat(side, fallbackColor, emissive),
+      this.getSingleMat(top, fallbackColor, emissive),
+      this.getSingleMat(bottom, fallbackColor, emissive),
+      this.getSingleMat(front, fallbackColor, emissive),
+      this.getSingleMat(side, fallbackColor, emissive)
+    ];
+  },
+
+  getTintedMat(assetKey, fallback, r, g, b) {
+    const qr = Math.round(r * 20) / 20;
+    const qg = Math.round(g * 20) / 20;
+    const qb = Math.round(b * 20) / 20;
+    const key = `${assetKey}_${qr}_${qg}_${qb}`;
+    if (this.tintedCache[key]) return this.tintedCache[key];
+
+    const base = this.getMat(assetKey, fallback, false);
+    const res = Array.isArray(base)
+      ? base.map(sub => { const cl = sub.clone(); cl.color.setRGB(qr, qg, qb); return cl; })
+      : (() => { const cl = base.clone(); cl.color.setRGB(qr, qg, qb); return cl; })();
+
+    this.tintedCache[key] = res;
+    return res;
+  },
+
+  placeGlassPane(group, centerX, centerY, z, w = 2, h = 2) {
+    const pack = window.CatCraft && window.CatCraft.VANILLA_ASSETS;
+    const uri = pack && pack['glass'];
+    let mat;
+    if (uri) {
+      const img = new Image();
+      const tex = new THREE.Texture(img);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(w, h);
+      img.onload = () => { tex.needsUpdate = true; };
+      img.src = uri;
+      mat = new THREE.MeshBasicMaterial({
+        map: tex, transparent: true, alphaTest: 0.05, depthWrite: false, side: THREE.DoubleSide
+      });
+    } else {
+      mat = new THREE.MeshBasicMaterial({ color: '#a8e6ff', transparent: true, opacity: 0.3, depthWrite: false });
+    }
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    pane.position.set(centerX, centerY, z);
+    group.add(pane);
+    return pane;
   },
 
   place(group, x, y, z, assetKey, fallback = '#888', shape = 'cube', emissive = false) {
@@ -73,119 +141,34 @@ MyCat.RoomBlocks = {
       oy = y + 0.75;
     }
 
-    const m = new THREE.Mesh(geo, this.getMat(assetKey, fallback, emissive));
-    m.position.set(x + 0.5, oy, z + 0.5);
-    m.castShadow = (shape !== 'carpet' && !emissive);
-    m.receiveShadow = true;
+    let mat;
+    if (!emissive) {
+      const dLamp = Math.hypot(x + 0.5, y - 1.5, z - 0.5);
+      const dWin  = Math.hypot(x, y - 1.2, z + 2.5);
+      const isCorner = (x <= -4 && z <= -3) || (y <= 0 && (z === -4 || x === -5)) || (y >= 4);
 
-    if (!emissive && shape === 'cube') {
-      const distFromCenter = Math.hypot(x, z);
-      const isCornerWall = (x <= -4 && z <= -3) || (y === 0 && (z === -4 || x === -5)) || (y >= 4);
-      if (isCornerWall || distFromCenter > 3.2) {
-        const ao = Math.max(0.58, 1.0 - distFromCenter * 0.06 - (isCornerWall ? 0.16 : 0));
-        m.material = m.material.clone();
-        m.material.color.setRGB(ao, ao * 1.01, ao * 1.05);
-      }
+      const lampGlow = Math.max(0, 1.0 - dLamp / 4.9);
+      const winGlow  = Math.max(0, 1.0 - dWin / 4.0);
+      const baseAo = isCorner ? 0.54 : Math.max(0.61, 0.84 - Math.max(0, dLamp - 2.8) * 0.045);
+
+      const r = Math.min(1.14, baseAo + lampGlow * 0.33 + winGlow * 0.21);
+      const g = Math.min(1.04, baseAo + lampGlow * 0.19 + winGlow * 0.17);
+      const b = Math.min(1.00, baseAo * 1.07 + lampGlow * 0.035 + winGlow * 0.10);
+      mat = this.getTintedMat(assetKey, fallback, r, g, b);
+    } else {
+      mat = this.getMat(assetKey, fallback, true);
     }
+
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x + 0.5, oy, z + 0.5);
+    m.matrixAutoUpdate = false;
+    m.updateMatrix();
 
     group.add(m);
     return m;
   },
 
-  setFaceUV(geo, sideUV, topUV, botUV) {
-    const uv = geo.attributes.uv;
-    const set = (f, [x1, y1, x2, y2]) => {
-      const i = f * 4;
-      uv.setXY(i, x1 / 16, 1 - y2 / 16); uv.setXY(i + 1, x2 / 16, 1 - y2 / 16);
-      uv.setXY(i + 2, x1 / 16, 1 - y1 / 16); uv.setXY(i + 3, x2 / 16, 1 - y1 / 16);
-    };
-    [0, 1, 4, 5].forEach(f => set(f, sideUV));
-    set(2, topUV);
-    set(3, botUV);
-    uv.needsUpdate = true;
-    return geo;
-  },
-
-  // Ровная вертикальная пиксельная текстура блочной цепи Minecraft (3x16 пикселей)
-  getChainTex() {
-    if (this.texCache.vanillaChain) return this.texCache.vanillaChain;
-    const c = document.createElement('canvas');
-    c.width = 3;
-    c.height = 16;
-    const ctx = c.getContext('2d');
-    const d1 = '#1f232b', d2 = '#39404d', l1 = '#5b6475', l2 = '#7b8599';
-
-    // Рисуем 2 переплетённых вертикальных звена на 16 пикселей высоты
-    const px = (x, y, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); };
-    // Звено 1 (y: 0..6, полная ширина 3px)
-    px(0,0,d1); px(1,0,d2); px(2,0,d1);
-    px(0,1,d2);             px(2,1,l1);
-    px(0,2,l1);             px(2,2,l2);
-    px(0,3,d2); px(1,3,l1); px(2,3,l1);
-    px(0,4,l1);             px(2,4,d2);
-    px(0,5,d2);             px(2,5,l1);
-    px(0,6,d1); px(1,6,d2); px(2,6,d1);
-
-    // Звено 2 (y: 6..15, вид с ребра по центру x = 1)
-    for (let y = 7; y <= 14; y++) {
-      px(1, y, y % 2 === 0 ? l2 : d2);
-    }
-    px(1, 15, d1);
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.magFilter = THREE.NearestFilter;
-    tex.minFilter = THREE.NearestFilter;
-    tex.wrapT = THREE.RepeatWrapping;
-    this.texCache.vanillaChain = tex;
-    return tex;
-  },
-
   placeLantern(group, x, topY, z) {
-    const cx = x + 0.5, cz = z + 0.5;
-    const p = 1 / 16;
-    const ly = 2.05;
-    const pack = window.CatCraft && window.CatCraft.VANILLA_ASSETS;
-
-    // 1. Строго вертикальная цепь из двух перекрещивающихся плоскостей (как блок цепи в Minecraft)
-    const chainLen = topY - (ly + 5.5 * p);
-    const cTex = this.getChainTex().clone();
-    cTex.needsUpdate = true;
-    cTex.repeat.set(1, chainLen);
-
-    const cMat = new THREE.MeshBasicMaterial({
-      map: cTex,
-      transparent: true,
-      alphaTest: 0.4,
-      side: THREE.DoubleSide
-    });
-    [Math.PI / 4, -Math.PI / 4].forEach(rot => {
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(3 * p, chainLen), cMat);
-      pl.position.set(cx, topY - chainLen * 0.5, cz);
-      pl.rotation.y = rot;
-      group.add(pl);
-    });
-
-    // 2. Оригинальный фонарь Minecraft
-    const lUri = pack && pack['exact_lantern'];
-    const img = new Image();
-    const tex = new THREE.Texture(img);
-    tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
-    if (lUri) { img.onload = () => { tex.needsUpdate = true; }; img.src = lUri; }
-    const mat = lUri
-      ? new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide })
-      : new THREE.MeshBasicMaterial({ color: '#ffb82e' });
-
-    const body = new THREE.Mesh(this.setFaceUV(new THREE.BoxGeometry(6 * p, 7 * p, 6 * p), [0, 2, 6, 9], [0, 9, 6, 15], [0, 9, 6, 15]), mat);
-    body.position.set(cx, ly, cz);
-
-    const topCap = new THREE.Mesh(this.setFaceUV(new THREE.BoxGeometry(4 * p, 2 * p, 4 * p), [1, 0, 5, 2], [1, 10, 5, 14], [1, 10, 5, 14]), mat);
-    topCap.position.set(cx, ly + 4.5 * p, cz);
-
-    const ring = new THREE.Mesh(new THREE.PlaneGeometry(3 * p, 2 * p), mat);
-    this.setFaceUV(ring.geometry, [11, 10, 14, 12], [11, 10, 14, 12], [11, 10, 14, 12]);
-    ring.position.set(cx, ly + 6.5 * p, cz);
-    ring.rotation.y = Math.PI / 4;
-
-    group.add(body, topCap, ring);
+    MyCat.RoomLantern.place(group, x, topY, z);
   }
 };

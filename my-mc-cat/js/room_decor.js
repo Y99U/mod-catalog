@@ -1,60 +1,85 @@
 MyCat.RoomDecor = {
-  build(group, roomId) {
+  build(group, roomId, th) {
     const put = (x, y, z, tex, col, shape, em) => MyCat.RoomBlocks.place(group, x, y, z, tex, col, shape, em);
 
+    for (let cx = -2; cx <= 2; cx++) {
+      for (let cz = -2; cz <= 2; cz++) {
+        if (cx === 0 && cz === 0) continue;
+        const isBorder = (Math.abs(cx) === 2 || Math.abs(cz) === 2);
+        put(
+          cx, 0, cz,
+          isBorder ? 'blue_wool' : 'light_blue_wool',
+          isBorder ? '#2c419e' : '#58a8d8',
+          'carpet'
+        );
+      }
+    }
+
+    for (let x = -4; x <= 2; x++) {
+      put(x, 3, -3, th.slab, '#9e7442', 'top_slab');
+    }
+    for (let z = -3; z <= 2; z++) {
+      put(-4, 3, z, th.slab, '#9e7442', 'top_slab');
+    }
+
     if (roomId === 'living') {
-      // 1. Угловой диван из синей шерсти + подлокотники из еловых плит + ковёр
-      for (let x = -4; x <= -2; x++) {
-        put(x, 0, -3, 'blue_wool', '#3b5ba5', 'slab');
-        put(x, 0, -3, 'spruce_planks', '#6b4c2e', 'top_slab');
-      }
-      put(-4, 0, -2, 'blue_wool', '#3b5ba5', 'slab');
-      put(-4, 0, -1, 'spruce_planks', '#6b4c2e', 'slab');
+      put(-4, 0, -3, 'bookshelf', '#7c5832');
+      put(-4, 1, -3, 'bookshelf', '#7c5832');
+      put(-4, 2, -3, 'barrel_side', '#6e4e2e');
+      put(-3, 0, -3, 'bookshelf', '#7c5832');
+      put(-3, 1, -3, 'oak_planks', '#a87e46', 'slab');
 
-      // 2. Встроенный аквариум в стене с морским фонарём и ламинарией (фишка из TikTok!)
-      put(-1, 0, -3, 'spruce_planks', '#6b4c2e');
-      put(0, 0, -3, 'spruce_planks', '#6b4c2e');
-      put(-1, 1, -3, 'glass', '#7ad7ff');
-      put(0, 1, -3, 'glass', '#7ad7ff');
-      put(-1, 2, -3, 'spruce_planks', '#6b4c2e', 'slab');
-      put(0, 2, -3, 'spruce_planks', '#6b4c2e', 'slab');
-      put(0, 0, -4, 'sea_lantern', '#9be7ff', 'cube', true);
+      put(1, 0, -3, 'crafting_table_front', '#7a5430');
+      put(2, 0, -3, 'barrel_side', '#6e4e2e');
+      put(2, 1, -3, 'bookshelf', '#7c5832');
+      put(2, 2, -3, 'bookshelf', '#7c5832');
+      put(3, 0, -3, 'bookshelf', '#7c5832');
+      put(3, 1, -3, 'bookshelf', '#7c5832');
 
-      // 3. Библиотечный угол с книжными полками, листвой и горшком
-      put(2, 0, -3, 'bookshelf', '#8f653c'); put(3, 0, -3, 'bookshelf', '#8f653c');
-      put(2, 1, -3, 'bookshelf', '#8f653c'); put(3, 1, -3, 'bookshelf', '#8f653c');
-      put(2, 2, -3, 'oak_leaves', '#5a8f3d'); put(3, 2, -3, 'oak_planks', '#a2824e', 'slab');
+      put(-4, 0, -2, 'barrel_side', '#6e4e2e');
+      put(-4, 0, -1, th.slab, '#a87e46', 'slab');
+      put(-4, 0,  0, th.slab, '#a87e46', 'slab');
+      put(-4, 0,  1, 'barrel_side', '#6e4e2e');
+      put(-4, 1,  1, 'oak_leaves', '#499e28');
     } else if (roomId === 'kitchen') {
-      // Кухонный гарнитур: печка-вытяжка, верстак, бочки, навесные шкафчики и холодильник
-      put(-4, 0, -3, 'crafting_table_front', '#a2824e');
-      put(-3, 0, -3, 'furnace_front', '#7a7a7a');
-      put(-2, 0, -3, 'oak_planks', '#a2824e');
-      put(-1, 0, -3, 'barrel_side', '#735332');
-      // Вытяжка и навесные шкафы сверху
-      put(-3, 2, -3, 'polished_andesite', '#999', 'top_slab');
-      put(-2, 2, -3, 'barrel_side', '#735332');
-      put(-1, 2, -3, 'barrel_side', '#735332');
-      // Двухблочный холодильник с ручкой
-      put(2, 0, -3, 'iron_block', '#e6eef5'); put(2, 1, -3, 'iron_block', '#e6eef5');
-      put(3, 0, -3, 'oak_leaves', '#5a8f3d');
+      put(-4, 0, -3, 'furnace_front', '#6e6e6e');
+      put(-4, 1, -3, 'furnace_front', '#6e6e6e');
+      put(-3, 0, -3, 'crafting_table_front', '#7a5430');
+      put(-2, 0, -3, 'barrel_side', '#6e4e2e');
+      put(1,  0, -3, 'barrel_side', '#6e4e2e');
+      put(2,  0, -3, 'furnace_front', '#6e6e6e');
+      put(2,  1, -3, 'barrel_side', '#6e4e2e');
+
+      put(-4, 0, -1, 'barrel_side', '#6e4e2e');
+      put(-4, 0,  0, 'crafting_table_front', '#7a5430');
+      put(-4, 0,  1, 'barrel_side', '#6e4e2e');
     } else if (roomId === 'bath') {
-      // Ванна из кварцевых плит с водой внутри + душевая перегородка из стекла + морские фонари
-      for (let x = -4; x <= -2; x++) {
-        put(x, 0, -3, 'quartz_block_side', '#fff', 'slab');
-        put(x, 0, -2, 'quartz_block_side', '#fff', 'slab');
+      for (let x = -3; x <= 2; x++) {
+        put(x, 0, -3, 'quartz_block_side', '#ecebe6');
+        put(x, 1, -3, 'quartz_block_side', '#ecebe6', 'slab');
       }
-      put(-1, 0, -3, 'glass', '#bfe6ff');
-      put(-1, 1, -3, 'glass', '#bfe6ff');
-      put(2, 0, -3, 'barrel_side', '#735332');
-      put(3, 0, -3, 'sea_lantern', '#a8f0ff', 'cube', true);
+      put(-4, 0, -3, 'dark_prismarine', '#2b544d');
+      put(-4, 1, -3, 'dark_prismarine', '#2b544d');
+      put(3,  0, -3, 'dark_prismarine', '#2b544d');
+      put(3,  1, -3, 'dark_prismarine', '#2b544d');
+
+      put(-4, 0, -1, 'barrel_side', '#6e4e2e');
+      put(-4, 0,  1, 'barrel_side', '#6e4e2e');
+      put(-4, 1,  1, 'oak_leaves', '#499e28');
     } else if (roomId === 'bed') {
-      // Уютная кровать с изголовьем из книжных полок, балдахином из дубовых столбиков и прикроватной тумбой
-      put(-4, 0, -3, 'white_wool', '#fff', 'slab'); put(-3, 0, -3, 'red_wool', '#b83232', 'slab');
-      put(-4, 0, -2, 'white_wool', '#fff', 'slab'); put(-3, 0, -2, 'red_wool', '#b83232', 'slab');
-      put(-4, 1, -3, 'bookshelf', '#8f653c'); put(-4, 1, -2, 'bookshelf', '#8f653c');
-      put(-4, 2, -3, 'oak_leaves', '#5a8f3d');
-      put(2, 0, -3, 'spruce_planks', '#735332');
-      put(3, 0, -3, 'oak_leaves', '#5a8f3d');
+      put(-4, 0, -2, 'white_wool', '#f0f0f0', 'slab');
+      put(-4, 0, -1, 'white_wool', '#f0f0f0', 'slab');
+      put(-3, 0, -2, 'purple_wool', '#7b3fa0', 'slab');
+      put(-3, 0, -1, 'purple_wool', '#7b3fa0', 'slab');
+      put(-2, 0, -2, 'purple_wool', '#7b3fa0', 'slab');
+      put(-2, 0, -1, 'purple_wool', '#7b3fa0', 'slab');
+
+      put(-4, 0, -3, 'barrel_side', '#6e4e2e');
+      put(-4, 0,  0, 'barrel_side', '#6e4e2e');
+      put(-4, 1,  0, 'oak_leaves', '#499e28');
+      put(1,  0, -3, 'bookshelf', '#7c5832');
+      put(2,  0, -3, 'bookshelf', '#7c5832');
+      put(2,  1, -3, 'bookshelf', '#7c5832');
     }
   }
 };
