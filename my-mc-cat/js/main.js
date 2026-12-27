@@ -18,8 +18,7 @@ MyCat.Main = {
     MyCat.Shaders.setup(this.scene, this.renderer);
 
     this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 60);
-    this.camera.position.set(1.85, 2.35, 2.85);
-    this.camera.lookAt(0.45, 1.42, 0.45);
+    this.updateCamera();
 
     MyCat.Room3D.init(this.scene);
     MyCat.CatModel.build(this.scene);
@@ -29,13 +28,31 @@ MyCat.Main = {
     MyCat.UI.init();
 
     window.addEventListener('resize', () => {
-      this.camera.aspect = window.innerWidth / window.innerHeight;
-      this.camera.updateProjectionMatrix();
+      this.updateCamera();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
     setInterval(() => MyCat.State.save(), 10000);
     requestAnimationFrame((t) => this.loop(t));
+  },
+
+  updateCamera() {
+    if (!this.camera) return;
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    this.camera.aspect = aspect;
+
+    // Если экран вертикальный (телефон), отодвигаем камеру и расширяем обзор, чтобы всё влезло
+    if (aspect < 0.85) {
+      const zoomOut = Math.min(1.65, 0.85 / Math.max(0.42, aspect));
+      this.camera.fov = 52;
+      this.camera.position.set(1.85 * zoomOut, 2.35 + (zoomOut - 1) * 0.45, 2.85 * zoomOut);
+      this.camera.lookAt(0.35, 1.38, 0.35);
+    } else {
+      this.camera.fov = 42;
+      this.camera.position.set(1.85, 2.35, 2.85);
+      this.camera.lookAt(0.45, 1.42, 0.45);
+    }
+    this.camera.updateProjectionMatrix();
   },
 
   enableCatShadows() {
