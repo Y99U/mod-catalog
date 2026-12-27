@@ -1,7 +1,7 @@
 MyCat.Room3D = {
   group: new THREE.Group(),
   pendingBake: false,
-  bakeDelay: 0.25,
+  waitFrames: 0,
   currentRoom: 'living',
 
   init(scene) {
@@ -25,8 +25,10 @@ MyCat.Room3D = {
     MyCat.RoomWindow.update(dt, time);
 
     if (this.pendingBake) {
-      this.bakeDelay -= dt;
-      if (this.bakeDelay <= 0) {
+      this.waitFrames++;
+      // Ждём минимум 3 кадра И полной загрузки всех текстур на слабых телефонах (до 3 сек таймаут)
+      const ready = MyCat.RoomBaker.areTexturesReady(this.group);
+      if ((this.waitFrames >= 3 && ready) || this.waitFrames > 120) {
         this.pendingBake = false;
         MyCat.RoomBaker.bake(this.group);
       }
@@ -86,6 +88,6 @@ MyCat.Room3D = {
 
     MyCat.RoomDecor.build(this.group, roomId, th);
     this.pendingBake = true;
-    this.bakeDelay = 0.25;
+    this.waitFrames = 0;
   }
 };

@@ -2,6 +2,24 @@ MyCat.RoomBaker = {
   bakedRoomMesh: null,
   bakedTex: null,
 
+  areTexturesReady(rootObj) {
+    let ready = true;
+    rootObj.traverse(obj => {
+      if (!obj.isMesh || !obj.material) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) {
+        if (m.map && m.map.image) {
+          const img = m.map.image;
+          if (img instanceof HTMLImageElement && (!img.complete || img.naturalWidth === 0)) {
+            ready = false;
+            return;
+          }
+        }
+      }
+    });
+    return ready;
+  },
+
   clear(camera) {
     if (camera && this.bakedRoomMesh) {
       camera.remove(this.bakedRoomMesh);
@@ -21,8 +39,12 @@ MyCat.RoomBaker = {
     const scene = MyCat.Main && MyCat.Main.scene;
     if (!renderer || !camera || !scene) return;
 
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    // 1080px + LinearFilter убирают "лесенки" по краям блоков и остаются лёгкими для телефонов 2015+ года
+    const maxSide = 1080;
+    const scale = Math.min(1, maxSide / Math.max(window.innerWidth, window.innerHeight));
+    const w = Math.max(320, Math.round(window.innerWidth * scale));
+    const h = Math.max(320, Math.round(window.innerHeight * scale));
+
     const tempScene = new THREE.Scene();
     const keepIn3D = [];
 
@@ -41,7 +63,7 @@ MyCat.RoomBaker = {
 
     const rt = new THREE.WebGLRenderTarget(w, h, {
       minFilter: THREE.LinearFilter,
-      magFilter: THREE.NearestFilter,
+      magFilter: THREE.LinearFilter,
       format: THREE.RGBAFormat
     });
 
@@ -60,7 +82,6 @@ MyCat.RoomBaker = {
     });
 
     this.bakedTex = rt.texture;
-    // d = 6.2: позади нотного блока даже при отдалении мобильной камеры, но перед улицей за окном
     const d = 6.2;
     const vH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * d;
     const vW = vH * camera.aspect;

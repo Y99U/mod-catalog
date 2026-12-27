@@ -2,6 +2,8 @@ MyCat.Interact = {
   raycaster: new THREE.Raycaster(),
   petDist: 0,
   lastPt: null,
+  petCount: 0,
+  lastMeowTime: 0,
 
   bind(canvas, camera) {
     canvas.addEventListener('pointerdown', (e) => {
@@ -58,7 +60,18 @@ MyCat.Interact = {
       MyCat.Room3D.spawnFX('bubble', 10, 1.45);
     } else {
       st.coins += 2;
-      MyCat.Audio.purr();
+      this.petCount++;
+      const now = performance.now();
+      const pitch = st.isBaby ? 1.42 : 1.0;
+
+      // Мяукает не на каждое поглаживание, а раз в 3–4 поглаживания и не чаще раза в 2.2 сек
+      if ((this.petCount === 1 || this.petCount % 3 === 0) && (now - this.lastMeowTime > 2200)) {
+        this.lastMeowTime = now;
+        MyCat.Audio.meow(pitch);
+      } else {
+        MyCat.Audio.purr();
+      }
+
       MyCat.CatAnim.trigger('happy', 0.9);
       MyCat.Room3D.spawnFX('heart', 7, 1.55);
     }
@@ -67,13 +80,15 @@ MyCat.Interact = {
 
   onTapCat() {
     const st = MyCat.State.data;
+    const pitch = st.isBaby ? 1.42 : 1.05;
     if (st.sleeping) {
       st.sleeping = false;
-      MyCat.Audio.meow(0.85);
-      MyCat.UI.toast('🥱 Кот проснулся!');
+      MyCat.Audio.meow(pitch * 0.88);
+      MyCat.UI.toast('Кот проснулся!');
       return;
     }
-    MyCat.Audio.meow(1.05);
+    this.lastMeowTime = performance.now();
+    MyCat.Audio.meow(pitch);
     MyCat.CatAnim.trigger('poke', 0.65);
     MyCat.Room3D.spawnFX('note', 4, 1.65);
     MyCat.State.addXp(4);
@@ -83,7 +98,7 @@ MyCat.Interact = {
     const f = MyCat.CONFIG.FOODS.find(x => x.id === foodId);
     const st = MyCat.State.data;
     if (!f || st.coins < f.cost) {
-      MyCat.UI.toast('Не хватает монет 🪙!');
+      MyCat.UI.toast('Не хватает изумрудов!', 'emerald');
       return;
     }
     st.coins -= f.cost;
@@ -94,15 +109,15 @@ MyCat.Interact = {
     if (f.effect === 'fire') {
       MyCat.CatAnim.trigger('poke', 1.3);
       MyCat.Room3D.spawnFX('fire', 16, 1.55);
-      MyCat.UI.toast('🔥 ОГО! Острый перец!');
+      MyCat.UI.toast('ОГО! Острый перец!', 'chili');
     } else if (f.effect === 'freeze') {
       MyCat.CatAnim.trigger('wash', 1.2);
       MyCat.Room3D.spawnFX('freeze', 14, 1.55);
-      MyCat.UI.toast('❄️ Брр, холодное мороженое!');
+      MyCat.UI.toast('Брр, холодное мороженое!', 'ice');
     } else {
       MyCat.CatAnim.trigger('eat', 1.1);
       MyCat.Room3D.spawnFX('happy', 9, 1.55);
-      MyCat.UI.toast(`😋 Вкусно: ${f.name}!`);
+      MyCat.UI.toast(`Вкусно: ${f.name.replace(/^[^\s]+\s/, '')}!`, f.id);
     }
   }
 };

@@ -12,14 +12,14 @@ MyCat.RoomWindow = {
   backdropMesh: null,
   lastBakedNight: null,
   bakedDone: false,
-  bakeDelay: 0.25,
+  waitFrames: 0,
 
   init(scene) {
     scene.add(this.group);
     while (this.group.children.length) this.group.remove(this.group.children[0]);
 
     this.bakedDone = false;
-    this.bakeDelay = 0.25;
+    this.waitFrames = 0;
     this.lastBakedNight = null;
 
     this.sceneryGroup = new THREE.Group();
@@ -34,7 +34,7 @@ MyCat.RoomWindow = {
     const renderer = MyCat.Main && MyCat.Main.renderer;
     if (!renderer || !this.sceneryGroup) return;
 
-    const bakeCam = new THREE.PerspectiveCamera(46, 0.96, 0.1, 30);
+    const bakeCam = new THREE.PerspectiveCamera(46, 0.85, 0.1, 30);
     bakeCam.position.set(1.35, 2.35, 2.1);
     bakeCam.lookAt(-0.25, 1.85, -5.5);
     bakeCam.updateMatrixWorld();
@@ -42,27 +42,26 @@ MyCat.RoomWindow = {
     const tempScene = new THREE.Scene();
     tempScene.add(this.sceneryGroup);
 
-    const w = 512, h = 532;
+    const w = 512, h = 600;
     const oldTarget = renderer.getRenderTarget();
 
     MyCat.WindowScenery.update(0, 0, false);
-    const rtDay = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.NearestFilter });
+    const rtDay = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     renderer.setRenderTarget(rtDay);
     renderer.render(tempScene, bakeCam);
     this.dayTex = rtDay.texture;
 
     MyCat.WindowScenery.update(0, 0, true);
-    const rtNight = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.NearestFilter });
+    const rtNight = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     renderer.setRenderTarget(rtNight);
     renderer.render(tempScene, bakeCam);
     this.nightTex = rtNight.texture;
 
     renderer.setRenderTarget(oldTarget);
 
-    // Высота 5.2 полностью перекрывает верхнюю границу окна без обрыва сверху, ширина 4.8 не вылезает вправо за стену
     const mat = new THREE.MeshBasicMaterial({ map: this.dayTex });
-    this.backdropMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 5.2), mat);
-    this.backdropMesh.position.set(-0.85, 2.35, -6.8);
+    this.backdropMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 4.8), mat);
+    this.backdropMesh.position.set(-0.55, 2.25, -6.8);
     this.group.add(this.backdropMesh);
 
     tempScene.remove(this.sceneryGroup);
@@ -113,8 +112,11 @@ MyCat.RoomWindow = {
     MyCat.WindowScenery.update(dt, time, isNight);
 
     if (!this.bakedDone) {
-      this.bakeDelay -= dt;
-      if (this.bakeDelay <= 0) this.bakeToStaticPicture();
+      this.waitFrames++;
+      const ready = MyCat.RoomBaker.areTexturesReady(this.sceneryGroup);
+      if ((this.waitFrames >= 3 && ready) || this.waitFrames > 120) {
+        this.bakeToStaticPicture();
+      }
       return;
     }
 
