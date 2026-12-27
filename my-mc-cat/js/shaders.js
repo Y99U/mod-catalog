@@ -6,24 +6,23 @@ MyCat.Shaders = {
   dustData: [],
 
   ROOM_MOODS: {
-    living:  { sky: 0xffdeb0, ground: 0x334366, dir: 0xffbe66 },
-    kitchen: { sky: 0xffc694, ground: 0x442d25, dir: 0xff9e54 },
-    bath:    { sky: 0xb5f2ff, ground: 0x22445b, dir: 0x7ce4ff },
-    bed:     { sky: 0x9582ff, ground: 0x1d1836, dir: 0x725ed6 }
+    living:  { sky: 0xffc882, ground: 0x3b2a3e, dir: 0xffa442 },
+    kitchen: { sky: 0xffb875, ground: 0x472820, dir: 0xff8d3b },
+    bath:    { sky: 0xb5ecff, ground: 0x224159, dir: 0x7ce0ff },
+    bed:     { sky: 0x9b7eff, ground: 0x1d1636, dir: 0x7a5cd6 }
   },
 
   setup(scene, renderer) {
-    // Отключаем тяжёлый математический тонмаппинг на слабых мобильных GPU 2015+ года
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.shadowMap.enabled = false;
 
-    scene.background = new THREE.Color('#111726');
-    scene.fog = new THREE.FogExp2('#7aa6eb', 0.017);
+    scene.background = new THREE.Color('#13111c');
+    scene.fog = new THREE.FogExp2('#e89b5a', 0.015);
 
-    this.hemiLight = new THREE.HemisphereLight(0xffdeb0, 0x334366, 0.88);
+    this.hemiLight = new THREE.HemisphereLight(0xffc882, 0x3b2a3e, 0.92);
     scene.add(this.hemiLight);
 
-    this.dirLight = new THREE.DirectionalLight(0xffbe66, 0.64);
+    this.dirLight = new THREE.DirectionalLight(0xffa442, 0.72);
     this.dirLight.position.set(-0.6, 4.5, 2.5);
     scene.add(this.dirLight);
 
@@ -36,8 +35,8 @@ MyCat.Shaders = {
     c.width = 32; c.height = 32;
     const ctx = c.getContext('2d');
     const grad = ctx.createRadialGradient(16, 16, 2, 16, 16, 15);
-    grad.addColorStop(0, 'rgba(11, 16, 31, 0.59)');
-    grad.addColorStop(1, 'rgba(11, 16, 31, 0.0)');
+    grad.addColorStop(0, 'rgba(18, 12, 24, 0.62)');
+    grad.addColorStop(1, 'rgba(18, 12, 24, 0.0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 32, 32);
 
@@ -50,21 +49,24 @@ MyCat.Shaders = {
   },
 
   createDustMotes(scene) {
-    const count = 14;
+    const count = 24;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       pos[i * 3] = -2.2 + Math.random() * 4.5;
-      pos[i * 3 + 1] = 0.5 + Math.random() * 2.7;
+      pos[i * 3 + 1] = 0.5 + Math.random() * 2.8;
       pos[i * 3 + 2] = -2.2 + Math.random() * 3.5;
-      this.dustData.push({ spd: 0.07 + Math.random() * 0.12 });
+      this.dustData.push({
+        spd: 0.06 + Math.random() * 0.11,
+        sway: Math.random() * 6.28
+      });
     }
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const mat = new THREE.PointsMaterial({
-      color: 0xffe699,
-      size: 0.034,
+      color: 0xffd275,
+      size: 0.038,
       transparent: true,
-      opacity: 0.68
+      opacity: 0.82
     });
     this.dustMesh = new THREE.Points(geo, mat);
     scene.add(this.dustMesh);
@@ -80,8 +82,8 @@ MyCat.Shaders = {
     this.hemiLight.groundColor.lerp(new THREE.Color(mood.ground), k);
     this.dirLight.color.lerp(new THREE.Color(mood.dir), k);
 
-    const targetHemi = isSleep ? 0.31 : 0.88;
-    const targetDir = isSleep ? 0.13 : 0.64;
+    const targetHemi = isSleep ? 0.30 : 0.92;
+    const targetDir = isSleep ? 0.12 : 0.72;
     this.hemiLight.intensity += (targetHemi - this.hemiLight.intensity) * k;
     this.dirLight.intensity += (targetDir - this.dirLight.intensity) * k;
 
@@ -97,9 +99,12 @@ MyCat.Shaders = {
 
     if (this.dustMesh) {
       this.dustMesh.visible = !isSleep;
+      this.dustMesh.material.opacity = 0.65 + Math.sin(time * 2.4) * 0.18;
       const arr = this.dustMesh.geometry.attributes.position.array;
       for (let i = 0; i < this.dustData.length; i++) {
-        arr[i * 3 + 1] += this.dustData[i].spd * dt;
+        const d = this.dustData[i];
+        arr[i * 3] += Math.sin(time * 0.9 + d.sway) * 0.08 * dt;
+        arr[i * 3 + 1] += d.spd * dt;
         if (arr[i * 3 + 1] > 3.3) arr[i * 3 + 1] = 0.4;
       }
       this.dustMesh.geometry.attributes.position.needsUpdate = true;

@@ -18,18 +18,19 @@ MyCat.WindowScenery = {
 
     const heightBoost = Math.max(0.84, Math.min(1.22, 0.94 + (y + 1) * 0.08));
     const depth = Math.max(0, Math.min(1, (-z - 5) / 6));
-    const sun = (inShade ? 0.62 : 1.14) * heightBoost;
+    const sun = (inShade ? 0.64 : 1.18) * heightBoost;
 
     const applyToMat = (m, idx) => {
       const cl = m.clone();
       const isTop = (idx === 2);
-      const sideDim = isTop ? 1.08 : 0.82;
+      const sideDim = isTop ? 1.10 : 0.84;
       if (isTop && isGrassTop) {
-        cl.color.set(inShade ? '#43802a' : (y >= 0 ? '#a4f55b' : '#8ce048'));
+        cl.color.set(inShade ? '#4e8028' : (y >= 0 ? '#b8f052' : '#9ee044'));
       } else {
-        const r = Math.min(1.32, sun * sideDim * (inShade ? 0.84 : 1.06) + depth * 0.08);
-        const g = Math.min(1.24, sun * sideDim * (inShade ? 0.94 : 1.01) + depth * 0.11);
-        const b = Math.min(1.20, sun * sideDim * (inShade ? 1.18 : 0.88) + depth * 0.18);
+        // Тёплый золотой свет позднего вечера на траве и деревьях за окном
+        const r = Math.min(1.38, sun * sideDim * (inShade ? 0.92 : 1.16) + depth * 0.12);
+        const g = Math.min(1.22, sun * sideDim * (inShade ? 0.94 : 1.00) + depth * 0.09);
+        const b = Math.min(1.08, sun * sideDim * (inShade ? 1.05 : 0.78) + depth * 0.10);
         cl.color.setRGB(r, g, b);
       }
       cl.userData.dayColor = cl.color.clone();
@@ -71,7 +72,8 @@ MyCat.WindowScenery = {
     this.bakedBlocks = [];
     this.lastNight = null;
 
-    const skyMat = new THREE.MeshBasicMaterial({ color: '#7cc0ff' });
+    // Уютное золотисто-персиковое вечернее небо за окном
+    const skyMat = new THREE.MeshBasicMaterial({ color: '#ffbe7a' });
     this.skyMesh = new THREE.Mesh(new THREE.PlaneGeometry(24, 15), skyMat);
     this.skyMesh.position.set(-1, 4.2, -11.5);
     group.add(this.skyMesh);
@@ -105,7 +107,7 @@ MyCat.WindowScenery = {
     this.makeTree(group, -3,  0, -8, 4, 'birch_log', 'birch_leaves');
     this.makeTree(group, 1,   1, -9, 4, 'oak_log', 'oak_leaves');
 
-    const cloudMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9 });
+    const cloudMat = new THREE.MeshBasicMaterial({ color: '#ffe5bd', transparent: true, opacity: 0.92 });
     [-3.5, 1.5].forEach((cx, i) => {
       const cl = new THREE.Mesh(new THREE.BoxGeometry(2.6 + i * 0.8, 0.35, 1.2), cloudMat);
       cl.position.set(cx, 4.6 + i * 0.35, -10.5);
@@ -117,7 +119,7 @@ MyCat.WindowScenery = {
   update(dt, time, isNight) {
     if (this.lastNight !== isNight) {
       this.lastNight = isNight;
-      if (this.skyMesh) this.skyMesh.material.color.set(isNight ? '#0a0e1f' : '#7cc0ff');
+      if (this.skyMesh) this.skyMesh.material.color.set(isNight ? '#0a0e1f' : '#ffbe7a');
       const mR = isNight ? 0.28 : 1.0, mG = isNight ? 0.34 : 1.0, mB = isNight ? 0.58 : 1.0;
       this.bakedBlocks.forEach(blk => {
         const mats = Array.isArray(blk.material) ? blk.material : [blk.material];

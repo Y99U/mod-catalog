@@ -26,10 +26,10 @@ MyCat.RoomBlocks = {
     for (let i = 0; i < pos.count; i++) {
       const nx = norm.getX(i), ny = norm.getY(i), nz = norm.getZ(i);
       let r = 1.0, g = 1.0, b = 1.0;
-      if (ny > 0.5) { r = 1.08; g = 0.99; b = 0.84; }
-      else if (ny < -0.5) { r = 0.33; g = 0.38; b = 0.52; }
-      else if (Math.abs(nz) > 0.5) { r = 0.85; g = 0.81; b = 0.82; }
-      else if (Math.abs(nx) > 0.5) { r = 0.61; g = 0.65; b = 0.79; }
+      if (ny > 0.5) { r = 1.14; g = 0.98; b = 0.78; }
+      else if (ny < -0.5) { r = 0.30; g = 0.33; b = 0.46; }
+      else if (Math.abs(nz) > 0.5) { r = 0.89; g = 0.80; b = 0.74; }
+      else if (Math.abs(nx) > 0.5) { r = 0.65; g = 0.63; b = 0.72; }
       colors[i * 3] = r; colors[i * 3 + 1] = g; colors[i * 3 + 2] = b;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -116,10 +116,10 @@ MyCat.RoomBlocks = {
       img.onload = () => { tex.needsUpdate = true; };
       img.src = uri;
       mat = new THREE.MeshBasicMaterial({
-        map: tex, transparent: true, alphaTest: 0.05, depthWrite: false, side: THREE.DoubleSide
+        map: tex, color: '#ffe8c2', transparent: true, alphaTest: 0.05, depthWrite: false, side: THREE.DoubleSide
       });
     } else {
-      mat = new THREE.MeshBasicMaterial({ color: '#a8e6ff', transparent: true, opacity: 0.3, depthWrite: false });
+      mat = new THREE.MeshBasicMaterial({ color: '#ffd99e', transparent: true, opacity: 0.3, depthWrite: false });
     }
     const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     pane.position.set(centerX, centerY, z);
@@ -147,13 +147,14 @@ MyCat.RoomBlocks = {
       const dWin  = Math.hypot(x, y - 1.2, z + 2.5);
       const isCorner = (x <= -4 && z <= -3) || (y <= 0 && (z === -4 || x === -5)) || (y >= 4);
 
-      const lampGlow = Math.max(0, 1.0 - dLamp / 4.9);
-      const winGlow  = Math.max(0, 1.0 - dWin / 4.0);
-      const baseAo = isCorner ? 0.54 : Math.max(0.61, 0.84 - Math.max(0, dLamp - 2.8) * 0.045);
+      // +40% ламповости: глубокий янтарно-медовый ореол вокруг фонаря и тёплый свет заката из окна
+      const lampGlow = Math.max(0, 1.0 - dLamp / 5.4);
+      const winGlow  = Math.max(0, 1.0 - dWin / 4.3);
+      const baseAo = isCorner ? 0.50 : Math.max(0.57, 0.80 - Math.max(0, dLamp - 2.8) * 0.045);
 
-      const r = Math.min(1.14, baseAo + lampGlow * 0.33 + winGlow * 0.21);
-      const g = Math.min(1.04, baseAo + lampGlow * 0.19 + winGlow * 0.17);
-      const b = Math.min(1.00, baseAo * 1.07 + lampGlow * 0.035 + winGlow * 0.10);
+      const r = Math.min(1.24, baseAo * 1.05 + lampGlow * 0.45 + winGlow * 0.28);
+      const g = Math.min(1.06, baseAo * 0.96 + lampGlow * 0.25 + winGlow * 0.18);
+      const b = Math.min(0.92, baseAo * 0.94 + lampGlow * 0.02 + winGlow * 0.05);
       mat = this.getTintedMat(assetKey, fallback, r, g, b);
     } else {
       mat = this.getMat(assetKey, fallback, true);
