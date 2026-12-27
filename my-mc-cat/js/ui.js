@@ -2,22 +2,29 @@ MyCat.UI = {
   toastTimer: null,
   lastRenderedLevel: -1,
   lastCoins: -1,
-  lastMobState: null,
+  lastWidthBucket: -1,
 
   isMob() {
-    return window.innerWidth <= 768;
+    return window.innerWidth <= 820;
+  },
+
+  // Плавный коэффициент масштаба под любую ширину экрана (от 320px до 1920px)
+  getScale() {
+    const w = window.innerWidth;
+    if (w >= 820) return 1.0;
+    return Math.max(0.36, Math.min(0.75, w / 860));
   },
 
   init() {
     MyCat.Icons.applyGuiTextures();
     MyCat.Font.init();
-    this.lastMobState = this.isMob();
+    this.lastWidthBucket = Math.round(window.innerWidth / 40);
     this.buildTopAndBottom();
 
     window.addEventListener('resize', () => {
-      const curMob = this.isMob();
-      if (curMob !== this.lastMobState) {
-        this.lastMobState = curMob;
+      const bucket = Math.round(window.innerWidth / 40);
+      if (bucket !== this.lastWidthBucket) {
+        this.lastWidthBucket = bucket;
         this.lastRenderedLevel = -1;
         this.buildTopAndBottom();
       }
@@ -25,8 +32,9 @@ MyCat.UI = {
   },
 
   buildTopAndBottom() {
-    const mob = this.isMob();
-    const ico = (k, sz) => MyCat.Icons.html(k, mob ? Math.round(sz * 0.56) : sz);
+    const k = this.getScale();
+    const ico = (key, sz) => MyCat.Icons.html(key, Math.max(12, Math.round(sz * k)));
+    const fsc = (val) => Math.max(1.0, +(val * k).toFixed(2));
 
     const petInfo = document.querySelector('.pet-info');
     const oldBack = document.getElementById('btn-back-cat');
@@ -39,7 +47,7 @@ MyCat.UI = {
       MyCat.State.save();
       window.location.href = '../';
     };
-    MyCat.Font.renderEl(backBtn, 'Назад', ico('living', 26), mob ? 1.35 : 2.5);
+    MyCat.Font.renderEl(backBtn, 'Назад', ico('living', 26), fsc(2.5));
     petInfo.prepend(backBtn);
 
     const topRight = document.querySelector('.hud-top');
@@ -50,7 +58,7 @@ MyCat.UI = {
       actionsDiv.style.display = 'flex';
       topRight.appendChild(actionsDiv);
     }
-    actionsDiv.style.gap = mob ? '4px' : '12px';
+    actionsDiv.style.gap = this.isMob() ? '4px' : '12px';
 
     let volBtn = document.getElementById('btn-vol');
     if (!volBtn) {
@@ -76,7 +84,7 @@ MyCat.UI = {
 
     const skinBtn = document.getElementById('btn-skins');
     skinBtn.onclick = () => MyCat.UISkins.open();
-    MyCat.Font.renderEl(skinBtn, 'Окрас', ico('cat', 30), mob ? 1.35 : 3);
+    MyCat.Font.renderEl(skinBtn, 'Окрас', ico('cat', 30), fsc(2.8));
     actionsDiv.appendChild(skinBtn);
 
     this.updateVolBtn();
@@ -96,7 +104,7 @@ MyCat.UI = {
 
     bar.querySelectorAll('.mc-slot').forEach((btn, i) => {
       const r = rooms[i];
-      MyCat.Font.renderEl(btn, r.name, ico(r.icon, 32), mob ? 1.25 : 2.5);
+      MyCat.Font.renderEl(btn, r.name, ico(r.icon, 32), fsc(2.4));
       btn.onclick = () => {
         bar.querySelectorAll('.mc-slot').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
@@ -113,17 +121,26 @@ MyCat.UI = {
   updateVolBtn() {
     const btn = document.getElementById('btn-vol');
     if (!btn) return;
-    const mob = this.isMob();
+    const k = this.getScale();
     const pct = Math.round(MyCat.Audio.getMaster() * 100);
-    MyCat.Font.renderEl(btn, `${pct}%`, MyCat.Icons.html('note_block', mob ? 16 : 28), mob ? 1.35 : 3, pct === 0 ? '#ff6b6b' : '#ffffff');
+    MyCat.Font.renderEl(
+      btn, `${pct}%`,
+      MyCat.Icons.html('note_block', Math.max(12, Math.round(28 * k))),
+      Math.max(1.0, +(2.8 * k).toFixed(2)),
+      pct === 0 ? '#ff6b6b' : '#ffffff'
+    );
   },
 
   updateBabyBtn() {
     const btn = document.getElementById('btn-baby');
     if (!btn) return;
-    const mob = this.isMob();
+    const k = this.getScale();
     const isBaby = MyCat.State.data.isBaby;
-    MyCat.Font.renderEl(btn, isBaby ? 'Котёнок' : 'Взрослый', MyCat.Icons.html(isBaby ? 'milk' : 'xp', mob ? 16 : 28), mob ? 1.35 : 3);
+    MyCat.Font.renderEl(
+      btn, isBaby ? 'Котёнок' : 'Взрослый',
+      MyCat.Icons.html(isBaby ? 'milk' : 'xp', Math.max(12, Math.round(28 * k))),
+      Math.max(1.0, +(2.8 * k).toFixed(2))
+    );
   },
 
   toggleBaby() {
@@ -136,11 +153,15 @@ MyCat.UI = {
   },
 
   addActionBtn(tray, iconKey, label, onClick) {
-    const mob = this.isMob();
+    const k = this.getScale();
     const btn = document.createElement('button');
     btn.className = 'mc-btn';
     btn.onclick = onClick;
-    MyCat.Font.renderEl(btn, label, MyCat.Icons.html(iconKey, mob ? 16 : 28), mob ? 1.35 : 2.5);
+    MyCat.Font.renderEl(
+      btn, label,
+      MyCat.Icons.html(iconKey, Math.max(13, Math.round(28 * k))),
+      Math.max(1.05, +(2.5 * k).toFixed(2))
+    );
     tray.appendChild(btn);
   },
 
@@ -187,15 +208,16 @@ MyCat.UI = {
 
   updateHUD() {
     const st = MyCat.State.data;
-    const mob = this.isMob();
-    const ico = (k, sz = 28) => MyCat.Icons.html(k, mob ? 16 : sz);
+    const k = this.getScale();
+    const ico = (key, sz = 28) => MyCat.Icons.html(key, Math.max(12, Math.round(sz * k)));
+    const fsc = Math.max(1.0, +(2.8 * k).toFixed(2));
     const coinsFloor = Math.floor(st.coins);
 
     if (this.lastRenderedLevel !== st.level || this.lastCoins !== coinsFloor) {
       this.lastRenderedLevel = st.level;
       this.lastCoins = coinsFloor;
-      MyCat.Font.renderEl(document.getElementById('pet-level'), `Ур. ${st.level}`, ico('xp'), mob ? 1.4 : 3, '#ffff55');
-      MyCat.Font.renderEl(document.getElementById('coin-count'), `${coinsFloor}`, ico('emerald'), mob ? 1.4 : 3, '#ffff55');
+      MyCat.Font.renderEl(document.getElementById('pet-level'), `Ур. ${st.level}`, ico('xp'), fsc, '#ffff55');
+      MyCat.Font.renderEl(document.getElementById('coin-count'), `${coinsFloor}`, ico('emerald'), fsc, '#ffff55');
       MyCat.Font.renderLevel(st.level);
     }
 
@@ -205,10 +227,10 @@ MyCat.UI = {
   },
 
   toast(msg, iconKey = 'xp') {
-    const mob = this.isMob();
+    const k = this.getScale();
     const t = document.getElementById('toast');
-    const iconHtml = MyCat.Icons.html(iconKey, mob ? 16 : 28);
-    MyCat.Font.renderEl(t, msg, iconHtml, mob ? 1.4 : 2.5, '#ffff55');
+    const iconHtml = MyCat.Icons.html(iconKey, Math.max(13, Math.round(28 * k)));
+    MyCat.Font.renderEl(t, msg, iconHtml, Math.max(1.05, +(2.5 * k).toFixed(2)), '#ffff55');
     t.classList.remove('hidden');
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
